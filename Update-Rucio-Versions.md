@@ -5,7 +5,7 @@ In order to apply changes it is necessary to stop and restart the services. It i
 For steps 2 and 3 you can check this [example](https://gitlab.cern.ch/escape-wp2/flux-rucio/-/commit/2bc396381250758704627bd51a878e5a5fff9b6b).
 
 
-## MINOR UPGRADE:
+## MINOR UPGRADE
 1. **Check the status of the current sessions:** Go to [CERN SESSION MANAGER](https://apex-sso.cern.ch/pls/htmldb_pdb/f?p=100:7:14876020682007). User=='ewp2c_rucio', DB=='PDBR'. Once you access to the service you will be able to see all the current sessions.
 
 2. **Stop the services:** Change all Replicas values to 0 to hold everything of the [production yaml](https://gitlab.cern.ch/escape-wp2/flux-rucio/-/tree/master/escape/rucio/releases/production) files _(server.yaml / daemons.yml / ui.yml)_ and commit to make flux propagate the changes to the cluster. As we will need to change the Replicas values to the previous ones in order to restart the services, it is a good practice to create a temporary file and copy all the values for the replicas values.
