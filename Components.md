@@ -1,0 +1,1 @@
+The following contains detailed information on the installed cluster components.
