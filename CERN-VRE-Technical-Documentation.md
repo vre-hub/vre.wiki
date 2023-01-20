@@ -1,1 +1,0 @@
-The following is the technical documentation for the CERN VRE including CERN-specific matters, which are marked accordingly.
