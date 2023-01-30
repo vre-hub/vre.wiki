@@ -2,6 +2,22 @@ The following contains the infrastructure documentation.
 
 # Openstack Kubernetes Cluster
 
+## Secrets Management
+
+Create a sealed secret file running the command below:
+
+```bash
+kubectl create secret generic secret-name --dry-run=client --from-literal=foo=bar -o [json|yaml] | \
+kubeseal \
+    --controller-name=sealed-secrets-controller \
+    --controller-namespace=kube-system \
+    --format yaml > mysealedsecret.[json|yaml]
+
+kubectl create -f mysealedsecret.[json|yaml]
+```
+
+## Service
+
 There are two ways to expose as service to the intranet or internet (with firewall opening) (at CERN):
 
 **Option A:** `LoadBalancer`
