@@ -35,6 +35,16 @@ kubectl label <node-name> role=ingress
 kubectl label <node-name> role=ingress
 ```
 
+Some useful commands:
+
+```bash
+openstack loadbalancer list
+openstack loadbalancer show <lb>
+openstack server list
+openstack server show <server>
+openstack server unset --property <property> <server>
+openstack server show <name>
+```
 
 # IaC
 
