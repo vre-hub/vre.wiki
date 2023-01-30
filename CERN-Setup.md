@@ -1,0 +1,1 @@
+What to do when you're a new team member and need to setup your environment.
