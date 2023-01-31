@@ -48,4 +48,29 @@ openstack server show <name>
 
 # IaC
 
+Infrastructure as code is used to create cluster resources. We use terraform as an IaC tool. The used terraform providers are listed below. 
+
+## Terraform
+
 :warning: **The OpenStack terraform provider does not support changes to existing resources. Every change will result in a replacement operation!**
+
+### Terraform Providers
+
+#### Terraform Helm Provider
+
+The Terraform Helm provider supports two ways of declaring Helm Chart values, either by `values` file:
+
+```hcl
+  values = [
+    "${file("rucio/values-server.yaml")}"
+  ]
+```
+
+or by setting single values:
+
+```hcl
+  set {
+    name = "config.database.default"
+    value = data.kubernetes_secret_v1.rucio_db_secret.data.dbconnectstring
+  }
+```
