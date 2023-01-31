@@ -23,11 +23,67 @@ $export DB_CONNECT_STRING="<set manually>"
 
 ## Adding RSEs to the RUCIO instance
 
+### Abbreviations
+ - `SE`: Store Element
+ - `RSE`: RUCIO SE
+
 Before adding any RSE to the RUCIO instance:
- - Be sure that you can communicate with both 
+ - Be sure that you can communicate with the endpoint: download the corresponding client to communicate with the storage and test it (explore the storage, for example).
+ - Then test if you can interact with the endpoint using **Gfal** (local-SE).
+ - Last check will be testing the the connection/communication between SEs using **FTS**.
 
 ### Using CRIC
 To be completed
 
 ### Using rucio CLI
-The following
+First of all you'll need to identify with RUCIO, f. ex, using a `rucio.cfg` file.
+
+```bash
+$ export RUCIO_CONFIG=/paht/to/the/file/rucio.cfg
+$ rucio whoami
+```
+
+The following script fully sets up an EULAKE RSE from a `root` account
+
+```bash
+$ rucio-admin rse add <RSE_NAME>
+Added new deterministic RSE: RSE_NAME
+
+$ rucio-admin rse add-protocol --hostname <HOSTNAME> \
+  --scheme <SCHEME> \
+  --prefix <PREFIX> \
+  --port <PORT> \
+  --impl <IMPT>  \
+  --domain-json '{"wan": {"read": X, "write": X, "delete": X, "third_party_copy_read": X, "third_party_copy_write": X}, "lan": {"read": X, "write": X, "delete": X}}' <RSE_NAME>
+
+$ rucio-admin rse set-attribute --rse <RSE_NAME> --key <KEY> --value <VALUE>
+Added new RSE attribute for RSE_NAME: KEY-VALUE
+
+# Do the same for the following attributes:
+
+Attributes:
+===========
+  QOS: X
+  SITE: X
+  city: Missing from CRIC
+  country_name: NULL
+  fts: X
+  greedyDeletion: X
+  latitude: X
+  lfn2pfn_algorithm: X
+  longitude: X
+  oidc_support: x
+  region_code: X
+  source_for_used_space: X
+  verify_checksum: X
+
+# Defining storage for the RSE
+$ rucio-admin account set-limits <ACCOUNT> <RSE_NAME> <LIMIT>
+$ rucio-admin rse set-limit <RSE_NAME> MinFreeSpace <LIMIT>
+
+# Once you hava added at least 2 SEs, you can set up the distances between the SEs. This can be done in a single direction, if intented.
+$ rucio-admin rse add-distance --distance <distance> --ranking <ranking> <RSE-1> <RSE-2>
+
+```
+
+
