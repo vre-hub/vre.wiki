@@ -110,3 +110,15 @@ resource "helm_release" "rucio-server-chart" {
   }
 }
 ```
+
+# DBs
+
+## DBeaver
+
+### Connect to the GitOps DB
+
+ - Download the DBeaver
+ - Credentials can be found in the CERN VRE `tbag` in `aiadm`
+ - Open `DBeaver` > tab `Database` > `New database connection` > `Oracle`
+   - Complete the following fields with the information found in `tbag`: `Host`, `Port`, `Database (service Name)`, `Username` and `Password`.
+   
