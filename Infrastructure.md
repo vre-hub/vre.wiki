@@ -52,13 +52,19 @@ Infrastructure as code is used to create cluster resources. We use terraform as 
 
 ## Terraform
 
-:warning: **The OpenStack terraform provider does not support changes to existing resources. Every change will result in a replacement operation!**
+Terraform supports many different [providers](https://registry.terraform.io/browse/providers) that can be used to create resources for a specific component like OpenStack, Helm, or K8s.
+
+Terraform is very well documented and supported, please read through the [docs](https://developer.hashicorp.com/terraform/docs) if you're new to Terraform.
 
 ### Terraform Providers
 
+#### Terraform OpenStack Provider
+
+:warning: **The OpenStack terraform provider does not support changes to existing resources. Every change will result in a replacement operation!**
+
 #### Terraform Helm Provider
 
-The Terraform Helm provider supports two ways of declaring Helm Chart values, either by `values` file:
+The [Terraform Helm provider](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release) supports two ways of declaring Helm Chart values, either by `values` file:
 
 ```hcl
   values = [
@@ -73,4 +79,25 @@ or by setting single values:
     name = "config.database.default"
     value = data.kubernetes_secret_v1.rucio_db_secret.data.dbconnectstring
   }
+```
+
+so an entire Helm Chart definition with Terraform could look like this:
+
+```hcl
+resource "helm_release" "rucio-server-chart" {
+  name       = "rucio-server-${var.resource-suffix}"
+  repository = "https://rucio.github.io/helm-charts"
+  chart      = "rucio-server"
+  version    = "1.30.0"
+  namespace  = var.ns-rucio
+
+  values = [
+    "${file("rucio/values-server.yaml")}"
+  ]
+
+  set {
+    name = "config.database.default"
+    value = data.kubernetes_secret_v1.rucio_db_secret.data.dbconnectstring
+  }
+}
 ```
