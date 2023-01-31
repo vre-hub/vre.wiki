@@ -50,3 +50,5 @@ Host vm
  - Follow this [documentation](https://auth.docs.cern.ch/user-documentation/two-factor-authentication/).
  - Within this link you will find a step-by-step tutorial (CERN login needed).
 
+# Create a VM in OpenStack@CERN
+ - Follow the [CERN OpenStack documentation](https://clouddocs.web.cern.ch/tutorial/create_your_openstack_profile.html)
