@@ -62,3 +62,14 @@ Host vm
 
 ## Create a VM in OpenStack@CERN
  - Follow the [CERN OpenStack documentation](https://clouddocs.web.cern.ch/tutorial/create_your_openstack_profile.html)
+
+# Tools
+
+## DBeaver
+
+### Connect to the GitOps DB
+
+ - Download the DBeaver
+ - Credentials can be found in the CERN VRE `tbag` in `aiadm`
+ - Open `DBeaver` > tab `Database` > `New database connection` > `Oracle`
+   - Complete the following fields with the information found in `tbag`: `Host`, `Port`, `Database (service Name)`, `Username` and `Password`.
