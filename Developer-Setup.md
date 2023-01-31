@@ -9,6 +9,8 @@ This page tells you what to do when you're a new team member and need to set up 
 In order to save some time you can define a `ProxyJump` to go through CERN `lxplus` to your `vm`:
 
 ```bash
+# ** Working for MAC OS. Might differ for Linux/Windows OS **
+
 # Use ssh agent if you want to forward your rsa key securely!
 ForwardAgent yes
 
@@ -37,3 +39,16 @@ Host vm
     ProxyJump lxplus
     AddressFamily inet
 ```
+
+# Kerberos
+ - To set up Kerberos in your computer, follow this documentation: [Accessing CERN Linux machines via Kerberos](https://linux.web.cern.ch/docs/kerberos-access/#accessing-cern-linux-machines-via-kerberos).
+     - For MAC users:
+         - Installation for [MAC clients](https://devices.docs.cern.ch/devices/mac/AboutKerberosAndSsh/).
+         - If you have installed `conda` before setting up Kerberos have a look to [troubleshooting](https://devices.docs.cern.ch/devices/mac/AboutKerberosAndSsh/#troubleshooting).
+
+# 2FA 
+ - Follow this [documentation](https://auth.docs.cern.ch/user-documentation/two-factor-authentication/).
+ - Within this link you will find a step-by-step tutorial (CERN login needed).
+
+# Creation of a VM in OpenStack@CERN
+ - Follow the [CERN OpenStack documentation](https://clouddocs.web.cern.ch/tutorial/create_your_openstack_profile.html)
