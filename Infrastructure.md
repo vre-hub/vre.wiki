@@ -1,14 +1,5 @@
 The following contains the infrastructure documentation.
 
-# GitOps cluster documentation
-In these [docs](https://datalake-rucio.docs.cern.ch/) you will be able to find documentation about
- - How to authenticate using the ESCAPE IAM service / OpenID tokens.
-   - How to get and upload a x509 certificate to your IAM account.
- - Quickstart with RUCIO CLI basic commands.
-   - How to explore the ESCAPE Data Lake, upload files and create scopes.
- - Documentation about the Reana - Rucio integration.
- - Basic documentation on the GitOps monitoring infra.
-
 # Openstack Kubernetes Cluster
 
 ## Secrets Management
@@ -31,7 +22,7 @@ There are two ways to expose as service to the intranet or internet (with firewa
 
 **Option A:** `LoadBalancer`
 
-The LoadBalancer is created automatically (see [LBaas CERN](https://clouddocs.web.cern.ch/networking/load_balancing.html) and [LBaaS](https://docs.openstack.org/mitaka/networking-guide/config-lbaas.html)) after that the URL needs to set as a description:
+The LoadBalancer is created automatically (see [LBaas CERN](https://clouddocs.web.cern.ch/networking/load_balancing.html), [kubernetes-service-type-loadbalancer](https://clouddocs.web.cern.ch/networking/load_balancing.html#kubernetes-service-type-loadbalancer) and [LBaaS](https://docs.openstack.org/mitaka/networking-guide/config-lbaas.html)) after that the URL needs to set as a description:
 
 ```bash
 openstack loadbalancer set --description my-domain-name mylb
@@ -112,13 +103,3 @@ resource "helm_release" "rucio-server-chart" {
 ```
 
 # DBs
-
-## DBeaver
-
-### Connect to the GitOps DB
-
- - Download the DBeaver
- - Credentials can be found in the CERN VRE `tbag` in `aiadm`
- - Open `DBeaver` > tab `Database` > `New database connection` > `Oracle`
-   - Complete the following fields with the information found in `tbag`: `Host`, `Port`, `Database (service Name)`, `Username` and `Password`.
-   
