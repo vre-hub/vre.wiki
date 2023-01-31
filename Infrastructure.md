@@ -1,5 +1,14 @@
 The following contains the infrastructure documentation.
 
+# GitOps cluster documentation
+In these [docs](https://datalake-rucio.docs.cern.ch/) you will be able to find documentation about
+ - How to authenticate using the ESCAPE IAM service / OpenID tokens.
+   - How to get and upload a x509 certificate to your IAM account.
+ - Quickstart with RUCIO CLI basic commands.
+   - How to explore the ESCAPE Data Lake, upload files and create scopes.
+ - Documentation about the Reana - Rucio integration.
+ - Basic documentation on the GitOps monitoring infra.
+
 # Openstack Kubernetes Cluster
 
 ## Secrets Management
