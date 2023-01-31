@@ -20,3 +20,14 @@ In order to pass te database connection string to Rucio, we need to export it as
 ```bash
 $export DB_CONNECT_STRING="<set manually>"
 ```
+
+## Adding RSEs to the RUCIO instance
+
+Before adding any RSE to the RUCIO instance:
+ - Be sure that you can communicate with both 
+
+### Using CRIC
+To be completed
+
+### Using rucio CLI
+The following
