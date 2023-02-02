@@ -107,7 +107,7 @@ resource "helm_release" "rucio-server-chart" {
 # ESCAPE OpenStack Kubernetes Cluster 
 Also refer as GitOps cluster
 
- In these [docs](https://datalake-rucio.docs.cern.ch/) you will be able to find documentation about
+ This [page](https://datalake-rucio.docs.cern.ch/) links to the documentation regarding the ESCAPE cluster. Here you will be able to find documentation about
  - How to authenticate using the ESCAPE IAM service / OpenID tokens.
    - How to get and upload a x509 certificate to your IAM account.
  - Quickstart with RUCIO CLI basic commands.
