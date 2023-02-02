@@ -44,24 +44,24 @@ To be completed
 First of all you'll need to identify with RUCIO, f. ex, using a `rucio.cfg` file.
 
 ```bash
-$ export RUCIO_CONFIG=/paht/to/the/file/rucio.cfg
-$ rucio whoami
+> export RUCIO_CONFIG=/paht/to/the/file/rucio.cfg
+> rucio whoami
 ```
 
 The following script fully sets up an EULAKE RSE from a `root` account
 
 ```bash
-$ rucio-admin rse add <RSE_NAME>
+> rucio-admin rse add <RSE_NAME>
 Added new deterministic RSE: RSE_NAME
 
-$ rucio-admin rse add-protocol --hostname <HOSTNAME> \
+> rucio-admin rse add-protocol --hostname <HOSTNAME> \
   --scheme <SCHEME> \
   --prefix <PREFIX> \
   --port <PORT> \
   --impl <IMPT>  \
   --domain-json '{"wan": {"read": X, "write": X, "delete": X, "third_party_copy_read": X, "third_party_copy_write": X}, "lan": {"read": X, "write": X, "delete": X}}' <RSE_NAME>
 
-$ rucio-admin rse set-attribute --rse <RSE_NAME> --key <KEY> --value <VALUE>
+> rucio-admin rse set-attribute --rse <RSE_NAME> --key <KEY> --value <VALUE>
 Added new RSE attribute for RSE_NAME: KEY-VALUE
 
 # Do the same for the following attributes:
@@ -83,11 +83,11 @@ Attributes:
   verify_checksum: X
 
 # Defining storage for the RSE
-$ rucio-admin account set-limits <ACCOUNT> <RSE_NAME> <LIMIT>
-$ rucio-admin rse set-limit <RSE_NAME> MinFreeSpace <LIMIT>
+> rucio-admin account set-limits <ACCOUNT> <RSE_NAME> <LIMIT>
+> rucio-admin rse set-limit <RSE_NAME> MinFreeSpace <LIMIT>
 
 # Once you hava added at least 2 SEs, you can set up the distances between the SEs. This can be done in a single direction, if intented.
-$ rucio-admin rse add-distance --distance <distance> --ranking <ranking> <RSE-1> <RSE-2>
+> rucio-admin rse add-distance --distance <distance> --ranking <ranking> <RSE-1> <RSE-2>
 
 ```
 
@@ -97,7 +97,7 @@ To date, the test have been done on a small cluster (1 master + 2 workers) using
 
 If note created through the OpenStack GUI, you can create the cluster as follows.
 ```bash
-openstack coe cluster create cvmfs-test \
+> openstack coe cluster create cvmfs-test \
     --keypair lxplus \
     --cluster-template kubernetes-1.21.1-3 \
     --master-count 1 \
@@ -129,6 +129,76 @@ The documentation followed is
 
 To enable v2.0 of the driver and create a pod that it's able to see CVMFS
 
-```bash
+```shell
+> git clone git@github.com:cvmfs-contrib/cvmfs-csi.git
+> cd examples
+# Install Helm chart
+> helm repo add cern https://registry.cern.ch/chartrepo/cern
+> helm repo update
+> helm install cvmfs cern/cvmfs-csi
+
+WARNING: Kubernetes configuration file is group-readable. This is insecure. Location: /root/.kube/config_cvmfs-test
+WARNING: Kubernetes configuration file is world-readable. This is insecure. Location: /root/.kube/config_cvmfs-test
+NAME: cvmfs
+LAST DEPLOYED: Fri Jan  6 10:31:21 2023
+NAMESPACE: default
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+
+> kubectl get all -n default
+NAME                                                    READY   STATUS    RESTARTS   AGE
+pod/cvmfs-cvmfs-csi-controllerplugin-7d8b4cfdfb-jwcwv   2/2     Running   0          107s
+pod/cvmfs-cvmfs-csi-nodeplugin-ksb4p                    2/2     Running   0          107s
+pod/cvmfs-cvmfs-csi-nodeplugin-wzt5j                    2/2     Running   0          107s
+
+NAME                 TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
+service/kubernetes   ClusterIP   10.254.0.1   <none>        443/TCP   51m
+
+NAME                                        DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE
+daemonset.apps/cvmfs-cvmfs-csi-nodeplugin   2         2         2       2            2           <none>          107s
+
+NAME                                               READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/cvmfs-cvmfs-csi-controllerplugin   1/1     1            1           107s
+
+NAME                                                          DESIRED   CURRENT   READY   AGE
+replicaset.apps/cvmfs-cvmfs-csi-controllerplugin-7d8b4cfdfb   1         1         1       107s
+
+
+
+> kubectl apply -f volume-storageclass-pvc.yaml
+storageclass.storage.k8s.io/cvmfs created
+persistentvolumeclaim/cvmfs created
+
+# Check the creation of the PVC
+> kubectl get pvc
+NAME    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
+cvmfs   Bound    pvc-36156bcb-558c-429c-9cf1-6261375ece20   1          ROX            cvmfs          55s
+
+
+# We create a deployment
+> kubectl apply -f deployment-all-repos.yaml
+deployment.apps/cvmfs-all-repos created
+
+# We can check what do we exactly see by connecting to this pod
+> kubectl exec -it cvmfs-all-repos -- /bin/sh
+## Inside the container
+>> cd /my-cvmfs
+>> cd atlas.cern.ch
+>> cd cms.cern.ch
+>> cd alice.cern.ch
+>> cd ile.desy.de # --> This won't work 
+# Adding DESY conf
 
 ```
+ - Adding DESY CVMFS conf: follow tutorial on this [link](https://github.com/cvmfs-contrib/cvmfs-csi/blob/master/docs/how-to-use.md#adding-cvmfs-repository-configuration)
+
+```bash
+# Check that now you can see DESY CVMFS stuff
+> kubectl exec -it cvmfs-all-repos -- ls -l /my-cvmfs/ilc.desy.de
+>> cd /my-cvmfs
+>> ls ilc.desy.de
+clic              initILCSOFT.sh    setup_sidsoft.sh  sw
+ilcsoft           key4hep           sidsoft           test
+```
+
