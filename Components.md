@@ -24,8 +24,13 @@ $export DB_CONNECT_STRING="<set manually>"
 ## Adding RSEs to the RUCIO instance
 
 ### Abbreviations
- - `SE`: Store Element
+ - `CSI`: Container-Storage-Intergace
+ - `CVMFS`: Cern-VM File System
+ - `PV`: Persistent Volume
+ - `PVC`: Persistent Volume Claim
  - `RSE`: RUCIO SE
+ - `SE`: Store Element
+
 
 Before adding any RSE to the RUCIO instance:
  - Be sure that you can communicate with the endpoint: download the corresponding client to communicate with the storage and test it (explore the storage, for example).
@@ -85,5 +90,7 @@ $ rucio-admin rse set-limit <RSE_NAME> MinFreeSpace <LIMIT>
 $ rucio-admin rse add-distance --distance <distance> --ranking <ranking> <RSE-1> <RSE-2>
 
 ```
+
+## CVMFS
 
 
