@@ -1,13 +1,5 @@
 This page tells you what to do when you're a new team member and need to set up your (CERN) development environment.
 
-In these [docs](https://datalake-rucio.docs.cern.ch/) you will be able to find documentation about
- - How to authenticate using the ESCAPE IAM service / OpenID tokens.
-   - How to get and upload a x509 certificate to your IAM account.
- - Quickstart with RUCIO CLI basic commands.
-   - How to explore the ESCAPE Data Lake, upload files and create scopes.
- - Documentation about the Reana - Rucio integration.
- - Basic documentation on the GitOps monitoring infra.
-
 # CERN Services
 
 ## lxplus
