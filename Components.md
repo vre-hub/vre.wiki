@@ -93,4 +93,42 @@ $ rucio-admin rse add-distance --distance <distance> --ranking <ranking> <RSE-1>
 
 ## CVMFS
 
+To date, the test have been done on a small cluster (1 master + 2 workers) using CERN openstack **without** CVMFS driver.
 
+If note created through the OpenStack GUI, you can create the cluster as follows.
+```bash
+openstack coe cluster create cvmfs-test \
+    --keypair lxplus \
+    --cluster-template kubernetes-1.21.1-3 \
+    --master-count 1 \
+    --master-favor m2.medium \
+    --node-count 2 \
+    --falvor m2.medium \
+    --merge-labels \
+    --labels cern_enabled=true \
+    --labels cvmfs_enabled=false \         # <<<<<<<<<<
+    --labels cvmfs_storage_driver=false \
+    --labels eos_enabled=true \
+    --labels monitoring_enabled=true \
+    --labels metrics_server_enabled=true \
+    --labels ingress_controller=nginx \
+    --labels logging_producer=eosc-future \
+    --labels logging_installer=helm \
+    --labels logging_include_internal=true \
+    --labels grafana_admin_passwd=admin \
+    --labels keystone_auth_enabled=true \
+    --labels auto_scaling_enabled=true \
+    --labels min_node_count=1 \
+    --labels max_node_count=2
+
+```
+
+The documentation followed is 
+ - [cvmfs-csi](https://github.com/cvmfs-contrib/cvmfs-csi) repository and
+ - This [presentation](https://indico.cern.ch/event/1079490/contributions/4949462/attachments/2507133/4308160/slides-cvmfs-csi.pdf) (CSI Driver for CernVM-FS at the `CernVM-FS Workshop 2022 Amsterdam`) + [video-tutorial](https://asciinema.org/a/LuDog1Y7VshFJhtwcnDVKHbhT).
+
+To enable v2.0 of the driver and create a pod that it's able to see CVMFS
+
+```bash
+
+```
