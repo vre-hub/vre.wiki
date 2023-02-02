@@ -59,7 +59,7 @@ Host vm
 
 ## DBeaver
 
-### Connect to the GitOps DB
+### Connect to the ESCAPE cluster DB
 
  - Download the DBeaver
  - Credentials can be found in the CERN VRE `tbag` in `aiadm`
