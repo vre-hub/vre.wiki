@@ -1,6 +1,6 @@
 The following contains the infrastructure documentation.
 
-# Openstack Kubernetes Cluster
+# CERN-VRE Openstack Kubernetes Cluster
 
 ## Secrets Management
 
@@ -103,3 +103,14 @@ resource "helm_release" "rucio-server-chart" {
 ```
 
 # DBs
+
+# ESCAPE OpenStack Kubernetes Cluster 
+Also refer as GitOps cluster
+
+ In these [docs](https://datalake-rucio.docs.cern.ch/) you will be able to find documentation about
+ - How to authenticate using the ESCAPE IAM service / OpenID tokens.
+   - How to get and upload a x509 certificate to your IAM account.
+ - Quickstart with RUCIO CLI basic commands.
+   - How to explore the ESCAPE Data Lake, upload files and create scopes.
+ - Documentation about the Reana - Rucio integration.
+ - Basic documentation on the GitOps monitoring infra.
