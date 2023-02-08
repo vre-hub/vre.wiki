@@ -10,7 +10,7 @@ Additional steps to be taken are:
 * Bootstrapping of the database with the Rucio DB init container
   > keep in mind that when installing the daemons chart, the DB will be connected to different services. In the case of the Database On Demand at CERN, the maximum number of DB connections is limited to 100, so you have to set the limit on the [database.pool_size](https://github.com/rucio/helm-charts/blob/master/charts/rucio-daemons/values.yaml#L474).
 * Creation of FTS either long proxy or cert and key cluster secrets for the FTS renewal cronjob to run and create the required x509 proxy
-> look at [this issue](https://github.com/rucio/containers/issues/215) that automatises the process and requires you to provide the certificate cert, key and password in order to automatise the proxy creation and inject it into the cluster. 
+  > look at [this issue](https://github.com/rucio/containers/issues/215) that automatises the process and requires you to provide the certificate cert, key and password in order to automatise the proxy creation and inject it into the cluster. 
 * Connection to any third-party authentication service
 * Setting up a dedicated CRIC instance to control the Rucio RSEs
 * Creating RSEs in Rucio itself
