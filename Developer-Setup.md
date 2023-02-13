@@ -55,9 +55,25 @@ Host vm
 ## Create a VM in OpenStack@CERN
  - Follow the [CERN OpenStack documentation](https://clouddocs.web.cern.ch/tutorial/create_your_openstack_profile.html)
 
-# Tools
+# Database Administration
 
-## DBeaver
+## PSQL CLI (Postgres)
+
+Download the [PSQL Tools](https://www.postgresql.org/download/), install them, and connect to an instance like so: `psql -h <instance-url> -U <admin-user> -p <port>`
+
+Useful commands:
+
+* `\l` list databases
+* `\du+` shows user/roles details
+* `CREATE DATABASE <name>;`
+* `CREATE USER <username>;`
+* `GRANT <user> TO <admin-user>;
+* `ALTER DATABASE <name> OWNER TO <username>;`
+* `ALTER USER <username> WITH PASSWORD '<password>';`
+
+Additional documentation can be found [here](https://www.postgresql.org/docs/current/app-psql.html).
+
+## DBeaver GUI
 
 ### Connect to the ESCAPE cluster DB
 
