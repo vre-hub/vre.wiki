@@ -6,6 +6,50 @@ This page tells you what to do when you're a new team member and need to set up 
 
 ## aiadm
 
+# tbag Password Safe
+
+You can find the CERN documentation [here](https://configdocs.web.cern.ch/secrets/adding.html), useful commands are:
+
+* `tbag showkeys --hg <hostgroup>`
+* `tbag show --hg <hostgroup> <keyname>`
+* `tbag set --hg <hostgroup> <new-keyname>` then enter the secret key when prompted
+
+The output of `--help`:
+
+```bash
+tbag --help
+usage: tbag [-h] [--tbag-timeout TBAG_TIMEOUT] [--tbag-hostname TBAG_HOSTNAME]
+            [--tbag-port TBAG_PORT] [--config CONFIG] [--dereference_alias]
+            [--nodereference_alias] [--show_url] [-v] [-d]
+            {set,delete,deletekeys,show,showkeys} ...
+
+Tool for secrets handling
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --tbag-timeout TBAG_TIMEOUT
+                        Timeout for trusted bag operations
+  --tbag-hostname TBAG_HOSTNAME
+                        Trusted bag hostname
+  --tbag-port TBAG_PORT
+                        Trusted bag port
+  --config CONFIG       Configuration file
+  --dereference_alias   dereference any lb aliases
+  --nodereference_alias
+                        do not dereference any lb aliases
+  --show_url            show REST urls
+  -v, --verbose         Be chatty
+  -d, --dryrun          Don't do the requests that alter data
+
+subcommands:
+  {set,delete,deletekeys,show,showkeys}
+    set                 Set a secret in the store
+    delete              Delete a secret from the store
+    deletekeys          Delete all keys for the given host, hostgroup or
+                        service
+    show                Show a secret from the store
+    showkeys            Show all keys for the given host, hostgroup or service
+```
 
 ## Create an ssh key and add it to `.gitconfig`
 
