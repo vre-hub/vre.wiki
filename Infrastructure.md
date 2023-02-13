@@ -102,8 +102,6 @@ resource "helm_release" "rucio-server-chart" {
 }
 ```
 
-# DBs
-
 # ESCAPE OpenStack Kubernetes Cluster 
 Also refer as GitOps cluster
 
