@@ -36,6 +36,7 @@ List of databases
 Additional databases may be added, see the [PSQL section](https://github.com/cern-vre/cern-vre/wiki/Developer-Setup#psql-cli-postgres). This requires adding the host to `pg_hba.conf` (edit on the DBOD Dashboard - see DBOD docs):
 
 ```bash
+..
 # User related -- PLEASE EDIT HERE
 host	all		admin		0.0.0.0/0	md5
 host <dbname> <username> 0.0.0.0/0 md5
