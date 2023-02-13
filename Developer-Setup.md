@@ -127,6 +127,7 @@ Useful commands:
 
 * `\l` list databases
 * `\du+` shows user/roles details
+* `\c <dbname>` switch db
 * `CREATE DATABASE <name>;`
 * `CREATE USER <username>;`
 * `GRANT <user> TO <admin-user>;
