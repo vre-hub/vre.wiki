@@ -6,6 +6,24 @@ This page tells you what to do when you're a new team member and need to set up 
 
 ## aiadm
 
+
+## Create an ssh key and add it to `.gitconfig`
+
+Follow the instructions [here](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent) and then do:
+
+```bash
+# This is Git's per-user configuration file.
+[user]
+# Please adapt and uncomment the following lines:
+        name = Your Name 
+        email = <mail>@users.noreply.github.com 
+        signingkey = /root/.ssh/<your-key>.pub
+[commit]
+        gpgsign = false 
+[gpg]
+        format = ssh
+```
+
 ## `ssh` config
 
 In order to save some time you can define a `ProxyJump` to go through CERN `lxplus` to your `vm`:
