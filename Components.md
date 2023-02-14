@@ -28,6 +28,8 @@ To achieve the users' authentication to the VRE Rucio instance. a connection bet
 The set-up is straight forward. Before starting, you need to have:
 - The Rucio servers (main+auth) running, as described in the [Rucio server chart](https://github.com/cern-vre/cern-vre/blob/main/iac/tf/cluster/rucio/values-server.yaml). Apply these to your K8s cluster via Terraform and check that the service gets created correctly. 
 - Your Rucio DB needs to be already [initiated correctly](https://github.com/rucio/containers/tree/master/init). 
+
+
 Once you have this ready, register two new clients from the [MitreID IAM bashboard](https://iam-escape.cloud.cnaf.infn.it/dashboard#!/clients). You can name them however you want, mine are:
 1. `iam-users-fetcher-vre` is the** ADMIN** client. 
 2. `vre-rucio-auth-iam-client` is the **AUTH **client. 
