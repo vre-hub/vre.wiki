@@ -2,7 +2,7 @@ The following contains the infrastructure documentation.
 
 # CERN-VRE Openstack Kubernetes Cluster
 
-# Certificates and Domains
+## Certificates and Domains
 
 While Rucio relies on CERN Host- and Grid Robot Certificates, we also have a globally valid Sectigo certificate covering the following domains:
 
@@ -115,7 +115,20 @@ resource "helm_release" "rucio-server-chart" {
 }
 ```
 
+## JupyterHub
+
+JupyterHub is installed through [Z2JH Helm Chart](https://z2jh.jupyter.org/en/stable/jupyterhub/installation.html). The domain is https://nb-vre.cern.ch/ URL, which uses a Sectigo certificate.
+
+The chart values are adjusted to use:
+* `LoadBalancer` as a service
+* IAM ESCAPE OAuth authentication
+* SSL/HTTPS with the domain and Sectigo certificate 
+* DBOD postgres database
+
+Secrets for IAM and Sectigo are stored in the same namespace.
+
 # ESCAPE OpenStack Kubernetes Cluster 
+
 Also refer as GitOps cluster
 
 ## Documentation
