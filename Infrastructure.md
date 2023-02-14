@@ -2,6 +2,19 @@ The following contains the infrastructure documentation.
 
 # CERN-VRE Openstack Kubernetes Cluster
 
+# Certificates and Domains
+
+While Rucio relies on CERN Host- and Grid Robot Certificates, we also have a globally valid Sectigo certificate covering the following domains:
+
+* vre.cern.ch (not used atm)
+* rucio-auth-vre.cern.ch (not used atm)
+* rucio-ui-vre.cern.ch (not used atm)
+* rucio-vre.cern.ch (not used atm)
+* reana-vre.cern.ch (not used atm)
+* nb-vre.cern.ch (used for JupyterHub)
+
+The TLS key and cert can be found in `tbag`.
+
 ## Secrets Management
 
 Create a sealed secret file running the command below:
