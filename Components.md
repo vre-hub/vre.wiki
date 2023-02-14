@@ -11,19 +11,84 @@ Additional steps to be taken are:
   > keep in mind that when installing the daemons chart, the DB will be connected to different services. In the case of the Database On Demand at CERN, the maximum number of DB connections is limited to 100, so you have to set the limit on the [database.pool_size](https://github.com/rucio/helm-charts/blob/master/charts/rucio-daemons/values.yaml#L474).
 * Creation of FTS either long proxy or cert and key cluster secrets for the FTS renewal cronjob to run and create the required x509 proxy
   > look at [this issue](https://github.com/rucio/containers/issues/215) that automatises the process and requires you to provide the certificate cert, key and password in order to automatise the proxy creation and inject it into the cluster. 
-* Connection to any third-party authentication service
+* Connection to any third-party authentication service, in this case the [ESCAPE-IAM](https://iam-escape.cloud.cnaf.infn.it/) instance. 
 * Setting up a dedicated CRIC instance to control the Rucio RSEs
 * Creating RSEs in Rucio itself
 
 Some secrets need to be created before applying the Rucio Helm charts via Terraform. A script with instructions can be found [here](code/eosc-future-cern/iac/scripts/create-rucio-secrets.sh). The secrets will be encrypted with sealed-secrets. The CERN Openstack `nginx-ingress-controller` pod in the `kube-system` namespace has a `validatingwebhookconfiguration` named `ingress-nginx-admission` that needs to be deleted in order for the nginx ingress controller to be able to reach the K8s API. 
 
-In order to pass te database connection string to Rucio, we need to export it as a variable. Therefore, run this command locally:
+In order to pass the database connection string to Rucio, we need to export it as a variable. Therefore, run this command locally:
 
 ```bash
 $export DB_CONNECT_STRING="<set manually>"
 ```
+## Authentication via OIDC tokens
 
-## Adding RSEs to the RUCIO instance
+To achieve the users' authentication to the VRE Rucio instance. a connection between IAM and Rucio needs to be achieved. We are managing the Rucio instance, while the IAM instance is managed by CNAF admins. 
+The set-up is straight forward. Before starting, you need to have:
+- The Rucio servers (main+auth) running, as described in the [Rucio server chart](https://github.com/cern-vre/cern-vre/blob/main/iac/tf/cluster/rucio/values-server.yaml). Apply these to your K8s cluster via Terraform and check that the service gets created correctly. 
+- Your Rucio DB needs to be already [initiated correctly](https://github.com/rucio/containers/tree/master/init). 
+Once you have this ready, register two new clients from the [MitreID IAM bashboard](https://iam-escape.cloud.cnaf.infn.it/dashboard#!/clients). You can name them however you want, mine are:
+1. `iam-users-fetcher-vre` is the** ADMIN** client. 
+2. `vre-rucio-auth-iam-client` is the **AUTH **client. 
+For each of them, you have a client-id and a client-secret, and you can generate a 'registration access token'. Create a new idpsecret.json file and populate it as follows:
+
+```
+{
+  
+    "escape": {
+      
+      "issuer": "https://iam-escape.cloud.cnaf.infn.it/",
+  
+      "redirect_uris": [
+        "https://vre-rucio-auth.cern.ch/auth/oidc_code",
+        "https://vre-rucio-auth.cern.ch/auth/oidc_token"
+      ],
+  
+      "client_id": "<AUTH-client-id>",
+      "registration_access_token": "<**AUTH**-client-token>",
+      "client_secret": "<AUTH-client-secret>",
+  
+      "SCIM": {
+        "client_id": "<ADMIN-client-id>",
+        "grant_type": "client_credentials",
+        "registration_access_token": "<ADMIN-client-token>",
+        "client_secret": "<ADMIN-client-secret>"
+      }
+  
+    }
+  
+  }
+```
+After having injected this secret as a `helm_release_name`-idpsecrets as stated [here](https://github.com/cern-vre/cern-vre/blob/main/iac/scripts/idpsecrets-iam-rucio-sync.sh), you need to add the `config.oidc` and the `additionalSecrets.idpsecrets` sections in the values.yaml of the server and daemons, if you haven't already done so. 
+
+Last step is to run the iam-rucio-sync.py script, ideally as a cronjob, in a container that has both server and client modules installed. This will populate the `accounts` table of the DB with all the IAM ESCAPE accounts. You can test run it from the  Rucio server pod by entering into the shell and executing the code as described in the [containers](https://github.com/cern-vre/containers/tree/main/iam-rucio-sync) repo. 
+
+When you now run the command 'rucio whoami' by providing a rucio.cfg that is similar to this:
+
+```
+[client]
+rucio_host = https://vre-rucio.cern.ch:443
+auth_host = https://vre-rucio-auth.cern.ch:443
+ca_cert = /etc/pki/tls/certs/CERN-bundle.pem
+auth_type = oidc
+account = <your_IAM_account>
+oidc_audience = rucio
+oidc_scope = openid profile wlcg.groups fts:submit-transfer
+request_retries = 3
+oidc_issuer = escape
+oidc_polling = true
+auth_oidc_refresh_activate = true
+
+[policy]
+permission = generic 
+schema = generic  
+lfn2pfn_algorithm_default = hash 
+```
+
+The server should prompt you with a link to generate the token to authenticate to the instance. 
+
+## Adding RSEs to the RUCIO instance, and 
 
 ### Abbreviations
  - `CSI`: Container-Storage-Intergace
