@@ -1,34 +1,40 @@
-The following contains detailed information on the installed cluster components.
+The following contains detailed information on the installed cluster components, i.e. Rucio, Reana, Jupyterhub, Dask, CVMFS. 
 
-# Installing and configuring Rucio
+# Rucio
 
-[Rucio](https://github.com/rucio) is installed via its helm chart through IaC (terraform). The CERN VRE `tf` and `values` YAML files can be used as a template for the initial setup. The helm charts should be installed one after the other, first the Rucio server, then daemons and then the UI and probes if required.
+[Rucio](https://github.com/rucio) is installed via its helm chart through IaC (terraform). The CERN VRE `tf` and `values` YAML files can be used as a template for the initial setup. The helm charts should be installed one after the other, first the Rucio server, then daemons and then the UI and probes if required. Note that some secrets containing host certificates for the servers need to be applied to the cluster BEFORE installing the helm charts. 
 
-Additional steps to be taken are:
-* Creation of certificates and corresponding cluster secrets in `script/create_rucio_secrets.sh`. 
-* Creation of a database and corresponding DB connect string cluster secret
-* Bootstrapping of the database with the Rucio DB init container
-  > keep in mind that when installing the daemons chart, the DB will be connected to different services. In the case of the Database On Demand at CERN, the maximum number of DB connections is limited to 100, so you have to set the limit on the [database.pool_size](https://github.com/rucio/helm-charts/blob/master/charts/rucio-daemons/values.yaml#L474).
-* Creation of FTS either long proxy or cert and key cluster secrets for the FTS renewal cronjob to run and create the required x509 proxy
-  > look at [this issue](https://github.com/rucio/containers/issues/215) that automatises the process and requires you to provide the certificate cert, key and password in order to automatise the proxy creation and inject it into the cluster. 
-* Connection to any third-party authentication service, in this case the [ESCAPE-IAM](https://iam-escape.cloud.cnaf.infn.it/) instance. 
-* Setting up a dedicated CRIC instance to control the Rucio RSEs
-* Creating RSEs in Rucio itself
+## 1. Certificates and secrets 
 
-Some secrets need to be created before applying the Rucio Helm charts via Terraform. A script with instructions can be found [here](code/eosc-future-cern/iac/scripts/create-rucio-secrets.sh). The secrets will be encrypted with sealed-secrets. The CERN Openstack `nginx-ingress-controller` pod in the `kube-system` namespace has a `validatingwebhookconfiguration` named `ingress-nginx-admission` that needs to be deleted in order for the nginx ingress controller to be able to reach the K8s API. 
+Some secrets need to be created before applying the Rucio Helm charts via Terraform. A script with instructions can be found [here](https://github.com/cern-vre/cern-vre/blob/main/iac/scripts/create_rucio_secrets.sh). 
+In order to generate the host certificates, head to the [CERN CA](https://ca.cern.ch/ca/host/Request.aspx?template=ee2host) website and create new grid host certificates for the main server, for the auth server, for the webui, specifying your desired DAN names (ours are vre-rucio.cern.ch, vre-rucio-auth.cern.ch, vre-rucio-ui.cern.ch).
+The secrets will be encrypted with **sealed-secrets**. The CERN Openstack `nginx-ingress-controller` pod in the `kube-system` namespace has a `validatingwebhookconfiguration` named `ingress-nginx-admission` that needs to be deleted in order for the nginx ingress controller to be able to reach the K8s API. 
 
-In order to pass the database connection string to Rucio, we need to export it as a variable. Therefore, run this command locally:
-
+## 2. Database
+* requesting a DBOD instance at CERN
+* configure psql to connect and mange it
+* In order to pass the database connection string to Rucio, we need to export it as a variable. Therefore, run this command locally:
 ```bash
 $export DB_CONNECT_STRING="<set manually>"
 ```
-## Authentication via OIDC tokens
+Create a secret named `${helm_release}db-secret` in the cluster. 
+* Bootstrapping of the database with the [Rucio DB init container](https://github.com/rucio/containers/tree/master/init). 
+  > keep in mind that when installing the daemons chart, the DB will be connected to different services. In the case of the Database On Demand at CERN, the maximum number of DB connections is limited to 100, so you have to set the limit on the [database.pool_size](https://github.com/rucio/helm-charts/blob/master/charts/rucio-daemons/values.yaml#L474).
 
+## 3. FTS - File Transfer Service 
+Creation of FTS either long proxy or cert and key cluster secrets for the FTS renewal cronjob to run and create the required x509 proxy
+  > look at [this issue](https://github.com/rucio/containers/issues/215) that automatises the process and requires you to provide the certificate cert, key and password in order to automatise the proxy creation and inject it into the cluster. 
+
+## 4. Terraform apply
+Apply the Rucio helm charts by f[providing your specific values.yaml files stored in the /rucio repo. 
+
+## 5. Authentication
+Connection to any third-party authentication service, in this case the [ESCAPE-IAM](https://iam-escape.cloud.cnaf.infn.it/) instance. 
+The authentication is managed through OIDC tokens. 
 To achieve the users' authentication to the VRE Rucio instance. a connection between IAM and Rucio needs to be achieved. We are managing the Rucio instance, while the IAM instance is managed by CNAF admins. 
 The set-up is straight forward. Before starting, you need to have:
 - The Rucio servers (main+auth) running, as described in the [Rucio server chart](https://github.com/cern-vre/cern-vre/blob/main/iac/tf/cluster/rucio/values-server.yaml). Apply these to your K8s cluster via Terraform and check that the service gets created correctly. 
 - Your Rucio DB needs to be already [initiated correctly](https://github.com/rucio/containers/tree/master/init). 
-
 
 Once you have this ready, register two new clients from the [MitreID IAM bashboard](https://iam-escape.cloud.cnaf.infn.it/dashboard#!/clients). You can name them however you want, mine are:
 1. `iam-users-fetcher-vre` is the** ADMIN** client. 
@@ -90,16 +96,9 @@ lfn2pfn_algorithm_default = hash
 
 The server should prompt you with a link to generate the token to authenticate to the instance. 
 
-## Adding RSEs to the RUCIO instance, and 
-
-### Abbreviations
- - `CSI`: Container-Storage-Intergace
- - `CVMFS`: Cern-VM File System
- - `PV`: Persistent Volume
- - `PVC`: Persistent Volume Claim
- - `RSE`: RUCIO SE
- - `SE`: Store Element
-
+## 6. RSEs - Rucio Storage Elements 
+If you want, you can use CRIC to better manage your RSEs, but for now we are setting them up manually. 
+If you want a quick overview of commands to run to add and set up a new RSE, execute the [rucio-add-rse.sh script](https://github.com/cern-vre/cern-vre/blob/main/iac/scripts/rucio-add-rse.sh). 
 
 Before adding any RSE to the RUCIO instance:
  - Be sure that you can communicate with the endpoint: download the corresponding client to communicate with the storage and test it (explore the storage, for example).
@@ -160,7 +159,7 @@ Attributes:
 
 ```
 
-## CVMFS
+# CVMFS - CERN-VM File System
 
 To date, the test have been done on a small cluster (1 master + 2 workers) using CERN openstack **without** CVMFS driver.
 
@@ -271,3 +270,15 @@ clic              initILCSOFT.sh    setup_sidsoft.sh  sw
 ilcsoft           key4hep           sidsoft           test
 ```
 
+# Reana
+complete 
+# Jupyterhub
+complete 
+# Dask 
+complete 
+
+#### Abbreviations
+ - `CSI`: Container-Storage-Intergace
+ - `PV`: Persistent Volume
+ - `PVC`: Persistent Volume Claim
+ - `SE`: Storage Element
