@@ -2,6 +2,20 @@ The following contains the infrastructure documentation.
 
 # CERN-VRE Openstack Kubernetes Cluster
 
+## Cluster Setup
+
+### Terraform
+
+All resources are created via [Terraform](https://www.terraform.io/), see more details [here](https://github.com/cern-vre/cern-vre/wiki/Infrastructure#iac).
+
+### Namespaces
+
+| Namespace | Description |
+| --- | --- |
+| shared-services | Namespace for shared resources |
+| rucio | Namespace for rucio resources |
+| monitoring | Namespace for monitoring resources |
+
 ## Certificates and Domains
 
 While Rucio relies on CERN Host- and Grid Robot Certificates, we also have a globally valid Sectigo certificate covering the following domains:
