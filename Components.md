@@ -37,8 +37,8 @@ The set-up is straight forward. Before starting, you need to have:
 - Your Rucio DB needs to be already [initiated correctly](https://github.com/rucio/containers/tree/master/init). 
 
 Once you have this ready, register two new clients from the [MitreID IAM bashboard](https://iam-escape.cloud.cnaf.infn.it/dashboard#!/clients). You can name them however you want, mine are:
-1. `iam-users-fetcher-vre` is the** ADMIN** client. 
-2. `vre-rucio-auth-iam-client` is the **AUTH **client. 
+1. `cern-vre-rucio-admin` is the** ADMIN** client. 
+2. `cern-vre-rucio-auth` is the **AUTH **client. 
 For each of them, you have a client-id and a client-secret, and you can generate a 'registration access token'. Create a new idpsecret.json file and populate it as follows:
 
 ```
