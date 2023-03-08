@@ -1,5 +1,7 @@
 This page tells you what to do when you're a new team member and need to set up your (CERN) development environment.
 
+General [document](https://cernbox.cern.ch/external/public/izGKxgbRCvzbxLV/NewComers.md?app=CodiMD&fileId=newproject-w%2130290244&contextRouteName=files-public-files&contextRouteParams.item=izGKxgbRCvzbxLV) for new-comers (IT GOV ENG shared document).
+
 # CERN Services
 
 ## lxplus
