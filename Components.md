@@ -159,6 +159,31 @@ Attributes:
 
 ```
 
+### Deletion 
+Sometimes, it will be convenient to delete an RSE fromt he Data Lake. In order to do so, the RSE needs to be completely empty. 
+To check if it is, run
+
+```rucio list-rse-usage <rse_name>```
+
+ To see which datasets are ont he RSE:
+
+```rucio list-datasets-rse <rse_name>```
+
+If you know the account that uploaded data on the RSE:
+
+```rucio list-rules –-account=<account_name>```
+
+Access the DB, for example with psql, and execute the query:
+
+`SELECT * FROM replicas WHERE rse_id ='<rse_id>';`
+
+And check if there are still some files there. 
+Then, run:
+
+`rucio erase <DID>`
+
+This operation will take up to 24 hours to be completed. 
+
 # CVMFS - CERN-VM File System
 
 To date, the test have been done on a small cluster (1 master + 2 workers) using CERN openstack **without** CVMFS driver.
