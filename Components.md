@@ -199,7 +199,7 @@ Then, run:
 
 This operation will take up to 24 hours to be completed. 
 
-### 7. Monitoring
+## 7. Monitoring
 
 Here are some initial useful links: 
 - FTS monitoring cern (ESCAPE VO): https://monit-grafana.cern.ch/d/CIjJHKdGk/fts-transfers?orgId=20&var-group_by=vo&var-bin=1d&var-vo=escape&var-src_country=All&var-dst_country=All&var-src_site=All&var-dst_site=All&var-fts_server=All&var-protocol=All&var-staging=All&var-include=
