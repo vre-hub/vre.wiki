@@ -199,6 +199,14 @@ Then, run:
 
 This operation will take up to 24 hours to be completed. 
 
+### 7. Monitoring
+
+Here are some initial useful links: 
+- FTS monitoring cern (ESCAPE VO): https://monit-grafana.cern.ch/d/CIjJHKdGk/fts-transfers?orgId=20&var-group_by=vo&var-bin=1d&var-vo=escape&var-src_country=All&var-dst_country=All&var-src_site=All&var-dst_site=All&var-fts_server=All&var-protocol=All&var-staging=All&var-include=
+- Monitoring Rucio presentation: https://indico.cern.ch/event/844100/contributions/3560556/attachments/1909111/3153979/monitoring-rucio.pdf
+- Monit-timber where messages get pushed: https://monit-timber.cern.ch/dashboards/app/discover?#/?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:now-15m,to:now))&_a=(columns:!(_source),filters:!(),index:ccd447e0-e012-11ec-adc7-7bddd87abd17,interval:auto,query:(language:kuery,query:''),sort:!()) 
+
+
 # CVMFS - CERN-VM File System
 
 To date, the test have been done on a small cluster (1 master + 2 workers) using CERN openstack **without** CVMFS driver.
