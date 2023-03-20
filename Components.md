@@ -97,10 +97,12 @@ lfn2pfn_algorithm_default = hash
 The server should prompt you with a link to generate the token to authenticate to the instance. 
 
 ### Bearer token
+
 When you authenticate with tokens, the OAuth method is described on the [Bearer token](https://auth0.com/docs/secure/tokens/access-tokens) documentation. The token gets stored in the directory `/tmp/root/.rucio_root/`, and you can export it with:
 
 ```
 export tokenescape=<content_of_your_authe_token_file>
+```
 
 Inspect it with:
 
@@ -109,6 +111,7 @@ curl -s -H "Authorization: Bearer $tokenescape" https://iam-escape.cloud.cnaf.in
 ```
 
 ## 6. RSEs - Rucio Storage Elements 
+
 If you want, you can use CRIC to better manage your RSEs, but for now we are setting them up manually. 
 If you want a quick overview of commands to run to add and set up a new RSE, execute the [rucio-add-rse.sh script](https://github.com/cern-vre/cern-vre/blob/main/iac/scripts/rucio-add-rse.sh). 
 
