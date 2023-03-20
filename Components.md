@@ -198,6 +198,12 @@ Then, run:
 `rucio erase <DID>`
 
 This operation will take up to 24 hours to be completed. 
+To delete all the replicas associated to one rule, use:
+
+```
+rucio delete-rule --purge-replicas --all <rule_id>
+```
+The operation will take up to an hour. 
 
 ## 7. Monitoring
 
