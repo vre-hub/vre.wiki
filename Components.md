@@ -87,10 +87,12 @@ request_retries = 3
 oidc_issuer = escape
 oidc_polling = true
 auth_oidc_refresh_activate = true
+# oidc_audience = rucio
+oidc_scope = openid profile offline_access wlcg wlcg.groups
 
 [policy]
-permission = generic 
-schema = generic  
+permission = escape
+schema = escape  
 lfn2pfn_algorithm_default = hash 
 ```
 
