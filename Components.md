@@ -211,8 +211,9 @@ rucio delete-rule --purge-replicas --all <rule_id>
 ```
 
 Sometimes you might want to delete an RSE from your Rucio DB. This can happen is:
-- the site is already gone - a partner institutions has decommissioned it
+- the site is already gone (a partner institutions has decommissioned it)
 - you lost access to it
+
 To do so, use the `--schema mock` on the RSE with the following command: 
 
 
