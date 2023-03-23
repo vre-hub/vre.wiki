@@ -178,7 +178,9 @@ Attributes:
 ### A few remarks
 - `lfn2pfn_algorithm` attribute needs to be set to `hash`. 
 - country code needs to be a 2 letter code, not more. 
-- `oidc_support` attribute only applies to reaper.py and fts3.py, so it does not have to do with user authentication with tokens, and can therefore be taken away (to be investigated) in order for the reaper not to throw starnge OIDC errors and deletion failing. 
+- `oidc_support` attribute only applies to reaper.py and fts3.py, so it does not have to do with user authentication with tokens, and can therefore be taken away (to be investigated) in order for the reaper not to throw OIDC errors and deletion failing. The attribute tells the  reaper to use oidc tokens to authenticate, but for this the Rucio `root` account needs to be specified in a specific way to let the reaper know, and this feature is still quite new in Rucio. 
+
+
 - `greedyDeletion` needs to be studied, but it is better for the moment to keep it to `True`, so that the reaper actually deletes the files. 
 
 ### Deletion 
