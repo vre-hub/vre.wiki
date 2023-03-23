@@ -178,9 +178,7 @@ Attributes:
 ### A few remarks
 - `lfn2pfn_algorithm` attribute needs to be set to `hash`. 
 - country code needs to be a 2 letter code, not more. 
-- `oidc_support` attribute only applies to reaper.py and fts3.py, so it does not have to do with user authentication with tokens, and can therefore be taken away (to be investigated) in order for the reaper not to throw OIDC errors and deletion failing. The attribute tells the  reaper to use oidc tokens to authenticate, but for this the Rucio `root` account needs to be specified in a specific way to let the reaper know, and this feature is still quite new in Rucio. 
-
-
+- `oidc_support` does not affect user authentication, upload or download, but only transfers and rules. [Here](http://rucio.cern.ch/documentation/installing_server/#configuration-for-daemons) the documentation in more details. The root account needs to be well configured with it, otherwise the reaper daemon will throw OIDC errors when deleting.
 - `greedyDeletion` needs to be studied, but it is better for the moment to keep it to `True`, so that the reaper actually deletes the files. 
 
 ### Deletion 
@@ -217,8 +215,9 @@ Sometimes you might want to delete an RSE from your Rucio DB. This can happen is
 - you lost access to it
 
 To do so, use the `--schema mock` on the RSE with the following command: 
-
-
+```
+rucio-admin rse add-protocol --hostname example.com --scheme mock --prefix / --port 0 --impl rucio.rse.protocols.mock.Default <rse_name>
+```
 
 ## 7. Monitoring
 
