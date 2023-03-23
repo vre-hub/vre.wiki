@@ -11,7 +11,7 @@ In order to generate the host certificates, head to the [CERN CA](https://ca.cer
 The secrets will be encrypted with **sealed-secrets**. The CERN Openstack `nginx-ingress-controller` pod in the `kube-system` namespace has a `validatingwebhookconfiguration` named `ingress-nginx-admission` that needs to be deleted in order for the nginx ingress controller to be able to reach the K8s API. 
 
 ## 2. Database
-* requesting a DBOD instance at CERN
+* requesting a DBOD instance at CERN (postgres better than Oracle)
 * configure psql to connect and mange it
 * In order to pass the database connection string to Rucio, we need to export it as a variable. Therefore, run this command locally:
 ```bash
@@ -160,7 +160,7 @@ Attributes:
   fts: X
   greedyDeletion: X
   latitude: X
-  lfn2pfn_algorithm: X
+  lfn2pfn_algorithm: hash
   longitude: X
   oidc_support: x
   region_code: X
@@ -171,10 +171,15 @@ Attributes:
 > rucio-admin account set-limits <ACCOUNT> <RSE_NAME> <LIMIT>
 > rucio-admin rse set-limit <RSE_NAME> MinFreeSpace <LIMIT>
 
-# Once you hava added at least 2 SEs, you can set up the distances between the SEs. This can be done in a single direction, if intented.
+# Once you have added at least 2 SEs, you can set up the distances between the SEs. This can be done in a single direction, if intented.
 > rucio-admin rse add-distance --distance <distance> --ranking <ranking> <RSE-1> <RSE-2>
 
 ```
+### A few remarks
+- `lfn2pfn_algorithm` attribute needs to be set to `hash`. 
+- country code needs to be a 2 letter code, not more. 
+- `oidc_support` attribute only applies to reaper.py and fts3.py, so it does not have to do with user authentication with tokens, and can therefore be taken away (to be investigated) in order for the reaper not to throw starnge OIDC errors and deletion failing. 
+- `greedyDeletion` needs to be studied, but it is better for the moment to keep it to `True`, so that the reaper actually deletes the files. 
 
 ### Deletion 
 Sometimes, it will be convenient to delete an RSE fromt he Data Lake. In order to do so, the RSE needs to be completely empty. 
@@ -194,18 +199,23 @@ Access the DB, for example with psql, and execute the query:
 
 `SELECT * FROM replicas WHERE rse_id ='<rse_id>';`
 
-And check if there are still some files there. 
-Then, run:
+And check if there are still some files there. In general, if `lock_cnt` is 0 and `tombstone` is in the past, the `reaper` daemon should delete the file! To do so, run: 
 
 `rucio erase <DID>`
 
-This operation will take up to 24 hours to be completed. 
+This operation is asyncronous, and first deletes all the replicas associated to the DID until the file completely disappears from the DB. 
 To delete all the replicas associated to one rule, use:
 
 ```
 rucio delete-rule --purge-replicas --all <rule_id>
 ```
-The operation will take up to an hour. 
+
+Sometimes you might want to delete an RSE from your Rucio DB. This can happen is:
+- the site is already gone - a partner institutions has decommissioned it
+- you lost access to it
+To do so, use the `--schema mock` on the RSE with the following command: 
+
+
 
 ## 7. Monitoring
 
