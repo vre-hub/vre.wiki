@@ -223,11 +223,9 @@ rucio-admin rse add-protocol --hostname example.com --scheme mock --prefix / --p
 
 The hermes Rucio daemon takes care of the messages on the VRE operations for file transfer, upload and download. These messages are useful to pass them to monitoring dashboard such as Grafana. Here are some initial useful links: 
 
-- CERN messaging and monitoring guide: https://mig-user.docs.cern.ch/index.html
 - dashmb queue monitoring: https://monit-grafana.cern.ch/d/client/client?from=now-30d&orgId=32&to=now&var-client=eosc.rucio.events&var-cluster=dashb&var-rp=one_month&refresh=5m&var-host=All
-- FTS monitoring cern (ESCAPE VO): https://monit-grafana.cern.ch/d/CIjJHKdGk/fts-transfers?orgId=20&var-group_by=vo&var-bin=1d&var-vo=escape&var-src_country=All&var-dst_country=All&var-src_site=All&var-dst_site=All&var-fts_server=All&var-protocol=All&var-staging=All&var-include=
 - Monitoring Rucio presentation: https://indico.cern.ch/event/844100/contributions/3560556/attachments/1909111/3153979/monitoring-rucio.pdf
-- Monit-timber where messages get pushed: https://monit-timber.cern.ch/dashboards/app/discover?#/?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:now-15m,to:now))&_a=(columns:!(_source),filters:!(),index:ccd447e0-e012-11ec-adc7-7bddd87abd17,interval:auto,query:(language:kuery,query:''),sort:!()) 
+- Monit-timber where messages get pushed: https://monit-opensearch-lt.cern.ch/dashboards/app/discover?security_tenant=global#/?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:now-15d,to:now))&_a=(columns:!(_source),filters:!(),index:'062ea5f0-5c21-11ed-a787-cb6db8eea9a4',interval:auto,query:(language:kuery,query:''),sort:!())
 
 
 # CVMFS - CERN-VM File System
