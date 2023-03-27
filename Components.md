@@ -177,9 +177,10 @@ Attributes:
 ```
 ### A few remarks
 - `lfn2pfn_algorithm` attribute needs to be set to `hash`. 
-- country code needs to be a 2 letter code, not more. 
+- (Optional attribute - no need to set it up) country code needs to be a 2 letter code, not more. 
 - `oidc_support` does not affect user authentication, upload or download, but only transfers and rules. [Here](http://rucio.cern.ch/documentation/installing_server/#configuration-for-daemons) the documentation in more details. The root account needs to be well configured with it, otherwise the reaper daemon will throw OIDC errors when deleting.
 - `greedyDeletion` needs to be studied, but it is better for the moment to keep it to `True`, so that the reaper actually deletes the files. 
+- In general, avoid adding `NULL` values to any key attribute.
 
 ### Deletion 
 Sometimes, it will be convenient to delete an RSE fromt he Data Lake. In order to do so, the RSE needs to be completely empty. 
