@@ -231,114 +231,82 @@ The hermes Rucio daemon takes care of the messages on the VRE operations for fil
 
 # CVMFS - CERN-VM File System
 
-To date, the test have been done on a small cluster (1 master + 2 workers) using CERN openstack **without** CVMFS driver.
-
-If note created through the OpenStack GUI, you can create the cluster as follows.
-```bash
-> openstack coe cluster create cvmfs-test \
-    --keypair lxplus \
-    --cluster-template kubernetes-1.21.1-3 \
-    --master-count 1 \
-    --master-favor m2.medium \
-    --node-count 2 \
-    --falvor m2.medium \
-    --merge-labels \
-    --labels cern_enabled=true \
-    --labels cvmfs_enabled=false \         # <<<<<<<<<<
-    --labels cvmfs_storage_driver=false \
-    --labels eos_enabled=true \
-    --labels monitoring_enabled=true \
-    --labels metrics_server_enabled=true \
-    --labels ingress_controller=nginx \
-    --labels logging_producer=eosc-future \
-    --labels logging_installer=helm \
-    --labels logging_include_internal=true \
-    --labels grafana_admin_passwd=admin \
-    --labels keystone_auth_enabled=true \
-    --labels auto_scaling_enabled=true \
-    --labels min_node_count=1 \
-    --labels max_node_count=2
-
-```
-
-The documentation followed is 
- - [cvmfs-csi](https://github.com/cvmfs-contrib/cvmfs-csi) repository and
- - This [presentation](https://indico.cern.ch/event/1079490/contributions/4949462/attachments/2507133/4308160/slides-cvmfs-csi.pdf) (CSI Driver for CernVM-FS at the `CernVM-FS Workshop 2022 Amsterdam`) + [video-tutorial](https://asciinema.org/a/LuDog1Y7VshFJhtwcnDVKHbhT).
-
-To enable v2.0 of the driver and create a pod that it's able to see CVMFS
-
-```shell
-> git clone git@github.com:cvmfs-contrib/cvmfs-csi.git
-> cd examples
-# Install Helm chart
-> helm repo add cern https://registry.cern.ch/chartrepo/cern
-> helm repo update
-> helm install cvmfs cern/cvmfs-csi
-
-WARNING: Kubernetes configuration file is group-readable. This is insecure. Location: /root/.kube/config_cvmfs-test
-WARNING: Kubernetes configuration file is world-readable. This is insecure. Location: /root/.kube/config_cvmfs-test
-NAME: cvmfs
-LAST DEPLOYED: Fri Jan  6 10:31:21 2023
-NAMESPACE: default
-STATUS: deployed
-REVISION: 1
-TEST SUITE: None
-
-> kubectl get all -n default
-NAME                                                    READY   STATUS    RESTARTS   AGE
-pod/cvmfs-cvmfs-csi-controllerplugin-7d8b4cfdfb-jwcwv   2/2     Running   0          107s
-pod/cvmfs-cvmfs-csi-nodeplugin-ksb4p                    2/2     Running   0          107s
-pod/cvmfs-cvmfs-csi-nodeplugin-wzt5j                    2/2     Running   0          107s
-
-NAME                 TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
-service/kubernetes   ClusterIP   10.254.0.1   <none>        443/TCP   51m
-
-NAME                                        DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE
-daemonset.apps/cvmfs-cvmfs-csi-nodeplugin   2         2         2       2            2           <none>          107s
-
-NAME                                               READY   UP-TO-DATE   AVAILABLE   AGE
-deployment.apps/cvmfs-cvmfs-csi-controllerplugin   1/1     1            1           107s
-
-NAME                                                          DESIRED   CURRENT   READY   AGE
-replicaset.apps/cvmfs-cvmfs-csi-controllerplugin-7d8b4cfdfb   1         1         1       107s
-
-
-
-> kubectl apply -f volume-storageclass-pvc.yaml
-storageclass.storage.k8s.io/cvmfs created
-persistentvolumeclaim/cvmfs created
-
-# Check the creation of the PVC
-> kubectl get pvc
-NAME    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
-cvmfs   Bound    pvc-36156bcb-558c-429c-9cf1-6261375ece20   1          ROX            cvmfs          55s
-
-
-# We create a deployment
-> kubectl apply -f deployment-all-repos.yaml
-deployment.apps/cvmfs-all-repos created
-
-# We can check what do we exactly see by connecting to this pod
-> kubectl exec -it cvmfs-all-repos -- /bin/sh
-## Inside the container
->> cd /my-cvmfs
->> cd atlas.cern.ch
->> cd cms.cern.ch
->> cd alice.cern.ch
->> cd ile.desy.de # --> This won't work 
-# Adding DESY conf
-
-```
- - Adding DESY CVMFS conf: follow tutorial on this [link](https://github.com/cvmfs-contrib/cvmfs-csi/blob/master/docs/how-to-use.md#adding-cvmfs-repository-configuration)
+To enable mounting CVMFS on the cluster you will need first to check which is the CSI drivers version that it's on the cluster. This happens automatically if using CERN OpenStack resource provider - unless specified during the creation of the cluster (either by un-checking the `CVMFS CSI Enabled` box, either through the argument `--labels cvmfs_enabled=false ` if using CLI).
 
 ```bash
-# Check that now you can see DESY CVMFS stuff
-> kubectl exec -it cvmfs-all-repos -- ls -l /my-cvmfs/ilc.desy.de
->> cd /my-cvmfs
->> ls ilc.desy.de
-clic              initILCSOFT.sh    setup_sidsoft.sh  sw
-ilcsoft           key4hep           sidsoft           test
+# To check the CVMFS CSI version installed on the cluster
+
+(k9s) [root@kike-dev example]# kubectl describe pod csi-cvmfsplugin-xfnqz -n kube-system | grep Image
+    Image:         registry.cern.ch/magnum/csi-node-driver-registrar:v2.2.0
+    Image ID:      registry.cern.ch/magnum/csi-node-driver-registrar@sha256:2dee3fe5fe861bb66c3a4ac51114f3447a4cd35870e0f2e2b558c7a400d89589
+    Image:         registry.cern.ch/magnum/cvmfsplugin:v1.0.0
+    Image ID:      registry.cern.ch/magnum/cvmfsplugin@sha256:409e1e2a4b3a0a6c259d129355392d918890325acfb4afeba2f21407652d58a5
 ```
+If the `cvmfsplugin` is set to v1.0.0, you will need to upgrade the plugin to v>=2. Follow this [tutorial](https://github.com/cvmfs-contrib/cvmfs-csi/blob/master/docs/upgrading-v1-to-v2-helm.md).
+
+On our case we use helm to make the upgrade:
+```bash
+$ kubectl patch daemonset csi-cvmfsplugin -p '{"spec": {"updateStrategy": {"type": "OnDelete"}}}' -n kube-system 
+$ vi values-v1-v2-upgrade.yaml
+`yaml
+nodeplugin:
+
+  # Override DaemonSet name to be the same as the one used in v1 deployment.
+  fullnameOverride: "csi-cvmfsplugin"
+
+  # DaemonSet matchLabels must be the same too.
+  matchLabelsOverride:
+    app: csi-cvmfsplugin
+
+  # Create a dummy ServiceAccount for compatibility with v1 DaemonSet.
+  serviceAccount:
+    create: true
+    use: true
+`
+$ helm upgrade cern-magnum cern/cvmfs-csi --version 2.0.0 --values values-v1-v2-upgrade.yaml --namespace kube-system
+```
+
+
+Once the upgrade has happened, you will need to set up a stage class and a PVC to mount cmvfs. Following the above tutorial plus the examples found in the same repo, the K8s manifest to be applied should look like as shown below. On the ESCAPE cluster this was the [manifest](https://gitlab.cern.ch/escape-wp2/flux-rucio/-/blob/master/escape/jupyterhub/pvc/cvmfs.yaml) applied - to be updated to the VRE one:
+
+```bash
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: cvmfs
+provisioner: cvmfs.csi.cern.ch
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cvmfs
+  namespace: jupyterhub
+spec:
+  accessModes:
+  - ReadOnlyMany
+  resources:
+    requests:
+      # Volume size value has no effect and is ignored
+      # by the driver, but must be non-zero.
+      storage: 1
+  storageClassName: cvmfs
+
+```
+
+**-->** Because of the `jupyter-role=singleuser:NoSchedule` taint ([using-a-dedicated-node-pool-for-users](https://z2jh.jupyter.org/en/latest/administrator/optimization.html#using-a-dedicated-node-pool-for-users) and [Assigning Pods to Nodes](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/)). This was solved thanks to ticket [INC3384022](https://cern.service-now.com/service-portal?id=ticket&table=incident&n=INC3384022).
+
+ - how to solve it:
+Add the following toleration to the DaemonSet deployed by the CSI-cvmfs helm chart (v2.0.0)
+```yaml
+│       tolerations:                             
+│       - effect: NoSchedule                     
+│         key: jupyter-role                       
+│         value: singleuser
+```
+or
+`kubectl patch daemonset csi-cvmfsplugin -p '{"tolerations": [{"effect": "NoSchedule", "key": "jupyter-role",  "value":  "singleuser"}]}' -n kube-system `
+
+
 
 # Reana
 complete 
