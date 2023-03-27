@@ -226,7 +226,17 @@ The hermes Rucio daemon takes care of the messages on the VRE operations for fil
 
 - dashmb queue monitoring: https://monit-grafana.cern.ch/d/client/client?from=now-30d&orgId=32&to=now&var-client=eosc.rucio.events&var-cluster=dashb&var-rp=one_month&refresh=5m&var-host=All
 - Monitoring Rucio presentation: https://indico.cern.ch/event/844100/contributions/3560556/attachments/1909111/3153979/monitoring-rucio.pdf
-- Monit-timber where messages get pushed: https://monit-opensearch-lt.cern.ch/dashboards/app/discover?security_tenant=global#/?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:now-15d,to:now))&_a=(columns:!(_source),filters:!(),index:'062ea5f0-5c21-11ed-a787-cb6db8eea9a4',interval:auto,query:(language:kuery,query:''),sort:!())
+- [Monitoring data access Docs](https://monit-docs.web.cern.ch/overview/access/#elasticsearch-datasource)
+   * Public logs integrated in MONIT [monit-timber](https://monit-timber.cern.ch/dashboards/app/discover?#/?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:now-1M,to:now))&_a=(columns:!(_source),filters:!(),index:ccd447e0-e012-11ec-adc7-7bddd87abd17,interval:auto,query:(language:kuery,query:''),sort:!()))
+       - Change the index pattern (top left corner) by typing `escape` or `eosc`
+  * Long term selected metrics [monit-opensearch-lt](https://monit-opensearch-lt.cern.ch/dashboards/app/discover#/?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:now-15d,to:now))&_a=(columns:!(_source),filters:!(),index:'062ea5f0-5c21-11ed-a787-cb6db8eea9a4',interval:auto,query:(language:kuery,query:''),sort:!()))
+       - Change the index pattern (top left corner) by typing `eosc` or `escape`
+
+### Grafana - Kibana connection.
+
+Elastic Search (`ES`) data sources can be added to Grafana on the configuration tab.
+
+Follow this [tuto/doc](https://monit-docs.web.cern.ch/overview/access/#elasticsearch-datasource) to set up the ES Data Source. `User` and `pass` for both `timber` and `monit-opensearch-lt` data source can be found in `tbag`.
 
 
 # CVMFS - CERN-VM File System
