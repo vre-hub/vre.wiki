@@ -232,10 +232,12 @@ Sometimes you might want to delete an RSE from your Rucio DB. This can happen if
 To do so: 
  * use the `--schema mock` on the RSE with the following command: 
  * set the greedy deletion to True
+ * (if the `state` of the file in the DB is `A`vailable, you could alse set the tombstone time to the past
  * and update the `update_at` time in the DB to the past
 ```bash
 > rucio-admin rse add-protocol --hostname example.com --scheme mock --prefix / --port 0 --impl rucio.rse.protocols.mock.Default <rse_name>
-> rucio-admin rse set-attribute --key greedyDeletion --value True --rse <rse_name>
+> rucio-admin rse set-attribute --key greedyDeletion --value True --rse 
+> rucio-admin rucio-admin replicas set-tombstone --rse <rse_name> <scope>:<did>
 ```
 ```sql
 # RUCIO sql DB
