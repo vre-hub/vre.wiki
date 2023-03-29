@@ -183,7 +183,19 @@ Attributes:
 - In general, avoid adding `NULL` values to any key attribute.
 
 ### Deletion 
-Sometimes, it will be convenient to delete an RSE fromt he Data Lake. In order to do so, the RSE needs to be completely empty. 
+
+#### File deletion
+
+File in RUCIO can **only** be deleted by the reaper deamon.
+
+The usual way to do this is just by using the RUCIO CLI
+```bash
+> rucio erase <SCOPE>:<DID>
+```
+This is an asynchronous command, so it should work within the next 24h. 
+
+#### RSEs deletion
+Sometimes, it will be convenient to delete an RSE from the Data Lake. In order to do so, the RSE needs to be completely empty. 
 To check if it is, run
 
 ```rucio list-rse-usage <rse_name>```
@@ -198,7 +210,9 @@ If you know the account that uploaded data on the RSE:
 
 Access the DB, for example with psql, and execute the query:
 
-`SELECT * FROM replicas WHERE rse_id ='<rse_id>';`
+```sql
+SELECT * FROM replicas WHERE rse_id ='<rse_id>';
+```
 
 And check if there are still some files there. In general, if `lock_cnt` is 0 and `tombstone` is in the past, the `reaper` daemon should delete the file! To do so, run: 
 
@@ -211,14 +225,23 @@ To delete all the replicas associated to one rule, use:
 rucio delete-rule --purge-replicas --all <rule_id>
 ```
 
-Sometimes you might want to delete an RSE from your Rucio DB. This can happen is:
+Sometimes you might want to delete an RSE from your Rucio DB. This can happen if:
 - the site is already gone (a partner institutions has decommissioned it)
 - you lost access to it
 
-To do so, use the `--schema mock` on the RSE with the following command: 
+To do so: 
+ * use the `--schema mock` on the RSE with the following command: 
+ * set the greedy deletion to True
+ * and update the `update_at` time in the DB to the past
+```bash
+> rucio-admin rse add-protocol --hostname example.com --scheme mock --prefix / --port 0 --impl rucio.rse.protocols.mock.Default <rse_name>
+> rucio-admin rse set-attribute --key greedyDeletion --value True --rse <rse_name>
 ```
-rucio-admin rse add-protocol --hostname example.com --scheme mock --prefix / --port 0 --impl rucio.rse.protocols.mock.Default <rse_name>
+```sql
+# RUCIO sql DB
+UPDATE replicas SET updated_at = TO_DATE('2023-01-01', 'YYYY-MM-DD') WHERE rse_id = '<rse_id>';
 ```
+
 
 ## 7. Monitoring
 
