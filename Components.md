@@ -186,13 +186,20 @@ Attributes:
 
 #### File deletion
 
-File in RUCIO can **_only_** be deleted by the `reaper` deamon.
+Files in RUCIO can **_only_** be deleted by the `reaper` deamon.
 
 The usual way to do this is just by using the RUCIO CLI
 ```bash
 > rucio erase <SCOPE>:<DID>
 ```
-This is an asynchronous command, so it should work within the next 24h. 
+
+This operation is asynchronous (it should work within the next 24h), and first deletes all the replicas associated to the DID until the file completely disappears from the DB. 
+To delete all the replicas associated to one rule, use:
+
+```
+rucio delete-rule --purge-replicas --all <rule_id>
+```
+
 
 #### RSEs deletion
 Sometimes, it will be convenient to delete an RSE from the Data Lake. In order to do so, the RSE needs to be completely empty. 
@@ -214,35 +221,30 @@ Access the DB, for example with psql, and execute the query:
 SELECT * FROM replicas WHERE rse_id ='<rse_id>';
 ```
 
-And check if there are still some files there. In general, if `lock_cnt` is 0 and `tombstone` is in the past, the `reaper` daemon should delete the file! To do so, run: 
-
-`rucio erase <DID>`
-
-This operation is asyncronous, and first deletes all the replicas associated to the DID until the file completely disappears from the DB. 
-To delete all the replicas associated to one rule, use:
-
-```
-rucio delete-rule --purge-replicas --all <rule_id>
-```
+And check if there are still some files there. In general, if `lock_cnt` is 0 and `tombstone` is in the past, the `reaper` daemon should delete the file! To do so, run the `rucio erase` command as explained above.
 
 Sometimes you might want to delete an RSE from your Rucio DB. This can happen if:
 - the site is already gone (a partner institutions has decommissioned it)
 - you lost access to it
 
 To do so: 
- * use the `--schema mock` on the RSE with the following command: 
- * set the greedy deletion to True
- * (if the `state` of the file in the DB is `A`vailable, you could also set the tombstone time to the past)
- * and update the `update_at` time in the DB to the past
- * (_**use under your own risk**_ step that worked in our case. If there are not rules associated to a replica but still the replica shows a, for example, `C`opying state, you can update the state of the replica to `U`navailable and update the `updated_at` time to the past so that the reaper will focus on the )
+ 1. use the `--schema mock` on the RSE with the following command: 
+ 2. set the greedy deletion to True
+ 3. (if the `state` of the file in the DB is `A` (available), you can set the tombstone time to the past so that the reaper actions take place without the 24h delay)
+ 4. update the `update_at` time in the DB to the past
+ 5. (_**use under your own risk**_- this step that worked in our case. If there are not rules associated to a replica but still the replica shows a, for example, `C` (copying) state, you can update the state of the replica to `U` (unavailable) and update the `updated_at` time to the past as explained on step 3.)
 ```bash
+# Step 1. command
 > rucio-admin rse add-protocol --hostname example.com --scheme mock --prefix / --port 0 --impl rucio.rse.protocols.mock.Default <rse_name>
-> rucio-admin rse set-attribute --key greedyDeletion --value True --rse 
+# Step 2. command
+> rucio-admin rse set-attribute --key greedyDeletion --value True --rse <rse_name>
+# Step 3. command
 > rucio-admin rucio-admin replicas set-tombstone --rse <rse_name> <scope>:<did>
 ```
 ```sql
-# RUCIO sql DB
+# Step 4 sql (DB) command
 UPDATE replicas SET updated_at = TO_DATE('2023-01-01', 'YYYY-MM-DD') WHERE rse_id = '<rse_id>';
+# Step 5 sql (DB) command
 UPDATE replicas SET state = 'U' WHERE rse_id = '<rse_id>';  # command not tested, though.
 ```
 
