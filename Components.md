@@ -186,7 +186,7 @@ Attributes:
 
 #### File deletion
 
-File in RUCIO can **only** be deleted by the reaper deamon.
+File in RUCIO can **_only_** be deleted by the `reaper` deamon.
 
 The usual way to do this is just by using the RUCIO CLI
 ```bash
@@ -232,8 +232,9 @@ Sometimes you might want to delete an RSE from your Rucio DB. This can happen if
 To do so: 
  * use the `--schema mock` on the RSE with the following command: 
  * set the greedy deletion to True
- * (if the `state` of the file in the DB is `A`vailable, you could alse set the tombstone time to the past)
+ * (if the `state` of the file in the DB is `A`vailable, you could also set the tombstone time to the past)
  * and update the `update_at` time in the DB to the past
+ * (_**use under your own risk**_ step that worked in our case. If there are not rules associated to a replica but still the replica shows a, for example, `C`opying state, you can update the state of the replica to `U`navailable and update the `updated_at` time to the past so that the reaper will focus on the )
 ```bash
 > rucio-admin rse add-protocol --hostname example.com --scheme mock --prefix / --port 0 --impl rucio.rse.protocols.mock.Default <rse_name>
 > rucio-admin rse set-attribute --key greedyDeletion --value True --rse 
@@ -242,6 +243,7 @@ To do so:
 ```sql
 # RUCIO sql DB
 UPDATE replicas SET updated_at = TO_DATE('2023-01-01', 'YYYY-MM-DD') WHERE rse_id = '<rse_id>';
+UPDATE replicas SET state = 'U' WHERE rse_id = '<rse_id>';  # command not tested, though.
 ```
 
 
