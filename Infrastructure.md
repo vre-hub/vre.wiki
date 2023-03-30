@@ -88,6 +88,28 @@ kubeseal \
 kubectl create -f mysealedsecret.[json|yaml]
 ```
 
+In order to (1) encrypt the secret from a .yaml file, (2) save it to the github repository and (3) apply it to the cluster, run the following script by first determining the variables:
+
+* namespace: `export NS="<your_ns>"`
+* where is the `.yaml` containing your secret: `export yaml_file_secret="<your_yaml_file>"`
+* path to where you cloned this repo: `export SECRETS_STORE="<path_to_github_dir_>/vre-hub/vre/iac/secrets/rucio/"`
+
+```
+# kubeseal controller namespace
+CONTROLLER_NS="shared-services"
+CONTROLLER_NAME="sealed-secrets-cvre"
+YAML_PRFX="ss_"
+
+# name of output secret to apply
+OUTPUT_SECRET=${SECRETS_STORE}${YAML_PRFX}${yaml_file_secret}
+
+echo "Create and apply main server secrets"
+
+cat ${yaml_file_secret} | kubeseal --controller-name=${CONTROLLER_NAME} --controller-namespace=${CONTROLLER_NS} --format yaml --namespace=${NS} > ${OUTPUT_SECRET}
+
+kubectl apply -f ${OUTPUT_SECRET}
+```
+
 ## Service
 
 There are two ways to expose as service to the intranet or internet (with firewall opening) (at CERN):
