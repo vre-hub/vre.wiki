@@ -96,7 +96,17 @@ schema = escape
 lfn2pfn_algorithm_default = hash 
 ```
 
-The server should prompt you with a link to generate the token to authenticate to the instance. 
+The server should prompt you with a link to generate the token to authenticate to the instance.
+
+#### Debugging x509 authentication
+
+In order to be authenticated by the Rucio auth server with your x509 certificate, you need to periodically update the CA certificates that will verify that your personal certificate is valid. You can do that by running the command `fetch-cerl` (`yum install fetch-crl && fetch-crl`) or you could safely copy the contents of `/etc/grid-security/certificates/*` from the official institutional computers (in case of cern, `lxplus.cern.ch`). 
+
+To see whether you are correctly authenticated to the instance, always run first the command `rucio -vvv whoami` (`-vvv` stands for `verbose`). 
+
+```
+curl -vvv --cacert /etc/pki/tls/certs/CERN-bundle.pem --cert <x509_cert_path> --key <x509_key_path> https://<rucio_auth_server>/auth/x509
+```
 
 ### Bearer token
 
