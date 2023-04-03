@@ -358,11 +358,24 @@ or
 
 
 # Reana
-complete 
-# Jupyterhub
-complete 
+
+tbd
+
+# JupyterHub
+
+JupyterHub is installed through [Z2JH Helm Chart](https://z2jh.jupyter.org/en/stable/jupyterhub/installation.html). The domain is https://nb-vre.cern.ch/ URL, which uses a Sectigo certificate.
+
+The chart values are adjusted to use:
+* `LoadBalancer` as a service
+* IAM ESCAPE OAuth authentication
+* SSL/HTTPS with the domain and Sectigo certificate 
+* DBOD postgres database
+
+Secrets for IAM and Sectigo are stored in the same namespace.
+
 # Dask 
-complete 
+
+tbd
 
 #### Abbreviations
  - `CSI`: Container-Storage-Intergace
