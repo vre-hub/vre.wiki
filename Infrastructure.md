@@ -1,20 +1,20 @@
-The following contains the infrastructure documentation.
+The following contains information on the infrastructure and its deployment.
 
-# CERN-VRE Openstack Kubernetes Cluster
+# Cluster Setup
 
-## Cluster Setup
+Resources are created either via [Terraform](https://www.terraform.io/) or [flux](https://fluxcd.io/flux/). See more details [here](https://github.com/cern-vre/cern-vre/wiki/Infrastructure#iac).
 
-### Terraform
-
-All resources are created via [Terraform](https://www.terraform.io/), see more details [here](https://github.com/cern-vre/cern-vre/wiki/Infrastructure#iac).
-
-### Namespaces
+## Namespaces
 
 | Namespace | Description |
 | --- | --- |
 | shared-services | Namespace for shared resources |
+| flux-system | Namespace for flux |
 | rucio | Namespace for rucio resources |
+| reana | Namespace for reana resources |
 | monitoring | Namespace for monitoring resources |
+| app | Namespace for apps, like the landing page|
+| jhub | Namespace for JupyterHub |
 
 ## Certificates and Domains
 
@@ -29,7 +29,7 @@ While Rucio relies on CERN Host- and Grid Robot Certificates, we also have a glo
 
 The TLS key and cert can be found in `tbag`.
 
-## Database(s)
+## Database
 
 The VRE databases run in an instance on CERNs Database On Demand (DBOD). The instance is called `vre` and connections details can be found in [tbag](https://github.com/cern-vre/cern-vre/wiki/Developer-Setup#tbag-password-safe).
 
@@ -73,7 +73,6 @@ host   <db>        <user>               0.0.0.0/0                      md5
 ..
 ```
 
-
 ## Secrets Management
 
 Create a sealed secret file running the command below:
@@ -110,7 +109,7 @@ cat ${yaml_file_secret} | kubeseal --controller-name=${CONTROLLER_NAME} --contro
 kubectl apply -f ${OUTPUT_SECRET}
 ```
 
-## Service
+## Services
 
 There are two ways to expose as service to the intranet or internet (with firewall opening) (at CERN):
 
@@ -140,23 +139,23 @@ openstack server unset --property <property> <server>
 openstack server show <name>
 ```
 
-# IaC
+## IaC
 
-Infrastructure as code is used to create cluster resources. We use terraform as an IaC tool. The used terraform providers are listed below. 
+Infrastructure as code is used to create cluster resources. We use terraform and flux as tools for that purpose. The used terraform providers are listed below. 
 
-## Terraform
+### Terraform
 
 Terraform supports many different [providers](https://registry.terraform.io/browse/providers) that can be used to create resources for a specific component like OpenStack, Helm, or K8s.
 
 Terraform is very well documented and supported, please read through the [docs](https://developer.hashicorp.com/terraform/docs) if you're new to Terraform.
 
-### Terraform Providers
+#### Terraform Providers
 
-#### Terraform OpenStack Provider
+##### Terraform OpenStack Provider
 
 :warning: **The OpenStack terraform provider does not support changes to existing resources. Every change will result in a replacement operation!**
 
-#### Terraform Helm Provider
+##### Terraform Helm Provider
 
 The [Terraform Helm provider](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release) supports two ways of declaring Helm Chart values, either by `values` file:
 
@@ -196,29 +195,22 @@ resource "helm_release" "rucio-server-chart" {
 }
 ```
 
-## JupyterHub
+### Flux
 
-JupyterHub is installed through [Z2JH Helm Chart](https://z2jh.jupyter.org/en/stable/jupyterhub/installation.html). The domain is https://nb-vre.cern.ch/ URL, which uses a Sectigo certificate.
+Flux was installed manually via: `flux bootstrap github --owner=vre-hub --repository=vre --branch=main --path=infrastructure/cluster/flux --author-name flux-ops`
 
-The chart values are adjusted to use:
-* `LoadBalancer` as a service
-* IAM ESCAPE OAuth authentication
-* SSL/HTTPS with the domain and Sectigo certificate 
-* DBOD postgres database
+Manifests inside the path `infrastructure/cluster/flux` will be automatically deployed to the VRE cluster.
 
-Secrets for IAM and Sectigo are stored in the same namespace.
-
-# ESCAPE OpenStack Kubernetes Cluster 
-
-Also refer as GitOps cluster
+Refer to the [official flux docs](https://fluxcd.io/flux/) for information on adding manifests e. g. helm charts and *kustomizations*.
 
 
-## Documentation
 
- This [page](https://datalake-rucio.docs.cern.ch/) links to the documentation regarding the ESCAPE cluster. Here you will be able to find documentation about
- - How to authenticate using the ESCAPE IAM service / OpenID tokens.
-   - How to get and upload a x509 certificate to your IAM account.
- - Quickstart with RUCIO CLI basic commands.
-   - How to explore the ESCAPE Data Lake, upload files and create scopes.
- - Documentation about the Reana - Rucio integration.
- - Basic documentation on the GitOps monitoring infra.
+# Additional notes on the ESCAPE GitOps cluster
+
+This [page](https://datalake-rucio.docs.cern.ch/) links to the documentation regarding the ESCAPE cluster. Here you will be able to find documentation about:
+* How to authenticate using the ESCAPE IAM service / OpenID tokens.
+* How to get and upload a x509 certificate to your IAM account.
+* Quickstart with RUCIO CLI basic commands.
+* How to explore the ESCAPE Data Lake, upload files and create scopes.
+* Documentation about the Reana - Rucio integration.
+* Basic documentation on the GitOps monitoring infra.
