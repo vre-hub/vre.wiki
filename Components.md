@@ -261,7 +261,7 @@ UPDATE replicas SET state = 'U' WHERE rse_id = '<rse_id>';  # command not tested
 
 ## 7. Monitoring
 
-The hermes Rucio daemon takes care of the messages on the VRE operations for file transfer, upload and download. These messages are useful to pass them to monitoring dashboard such as Grafana. Here are some initial useful links: 
+The hermes Rucio daemon takes care of the messages on the VRE operations for file transfer, upload and download. These messages (metrics) are useful to pass them to monitoring dashboard such as Grafana. Here are some initial useful links: 
 
 - dashmb queue monitoring: https://monit-grafana.cern.ch/d/client/client?from=now-30d&orgId=32&to=now&var-client=eosc.rucio.events&var-cluster=dashb&var-rp=one_month&refresh=5m&var-host=All
 - Monitoring Rucio presentation: https://indico.cern.ch/event/844100/contributions/3560556/attachments/1909111/3153979/monitoring-rucio.pdf
@@ -273,9 +273,14 @@ The hermes Rucio daemon takes care of the messages on the VRE operations for fil
 
 ### Grafana - Kibana connection.
 
-Elastic Search (`ES`) data sources can be added to Grafana on the configuration tab.
+Elastic Search (`ES`) data sources can be added to Grafana on the configuration tab (if you have the corresponding rights on the Grafana instance).
+Follow this [tuto/doc](https://monit-docs.web.cern.ch/overview/access/#elasticsearch-datasource) to set up in Grafana the `ES` Data Source you are interested in. `User` and `pass` for both `timber` and `monit-opensearch-lt` data source can be found in `tbag`.
 
-Follow this [tuto/doc](https://monit-docs.web.cern.ch/overview/access/#elasticsearch-datasource) to set up the ES Data Source. `User` and `pass` for both `timber` and `monit-opensearch-lt` data source can be found in `tbag`.
+Examples of containers/scripts set up as cronjobs that populated the dashboard can be found here:
+ - Testing infra with rucio [noise production](https://github.com/vre-hub/vre/tree/main/containers/rucio-noise)
+    - Deprecated [way](https://github.com/ESCAPE-WP2/Utilities-and-Operations-Scripts/blob/master/rucio-noise/rucio_produce_noise.sh)
+ - Population of rucio [DID dashboard](https://github.com/ESCAPE-WP2/rucio-stats-dids).
+ - Population of rucio [replicas dashboard](https://github.com/ESCAPE-WP2/rucio-stats-replicas). 
 
 
 # CVMFS - CERN-VM File System
