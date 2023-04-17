@@ -359,7 +359,7 @@ Add the following toleration to the DaemonSet deployed by the CSI-cvmfs helm cha
 │         effect: "NoSchedule"
 ```
 or
-`kubectl patch daemonset csi-cvmfsplugin -p '{"tolerations": [{"key": "jupyter-role", "operator": "Equal",  "value":  "singleuser", "effect": "NoSchedule"}]}' -n kube-system ` (or alternatively `kubectl patch daemonset csi-cvmfsplugin -p '{"tolerations": [{"key": "jupyter-role", "operator": "Exists", "effect": "NoSchedule"}]}')  should work. 
+`kubectl patch daemonset csi-cvmfsplugin -p '{"tolerations": [{"key": "jupyter-role", "operator": "Equal",  "value":  "singleuser", "effect": "NoSchedule"}]}' -n kube-system` (or alternatively `kubectl patch daemonset csi-cvmfsplugin -p '{"tolerations": [{"key": "jupyter-role", "operator": "Exists", "effect": "NoSchedule"}]}'`)  should work. 
 
 
 
