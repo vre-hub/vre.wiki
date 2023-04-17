@@ -1,14 +1,36 @@
-This page tells you what to do when you're a new team member and need to set up your (CERN) development environment.
+This page tells you what to do when you're a new team member (a.k.a newby) and need to set up your (CERN) development environment.
 
 General [document](https://cernbox.cern.ch/external/public/izGKxgbRCvzbxLV/NewComers.md?app=CodiMD&fileId=newproject-w%2130290244&contextRouteName=files-public-files&contextRouteParams.item=izGKxgbRCvzbxLV) for new-comers (IT GOV ENG shared document).
 
 # CERN Services
 
+To be able to access most of CERN services without tipping every time your password, you should configure a Kerberos client in your computer and request a new "ticket".
+
+## Kerberos
+ - To set up Kerberos in your computer, follow this documentation: [Accessing CERN Linux machines via Kerberos](https://linux.web.cern.ch/docs/kerberos-access/#accessing-cern-linux-machines-via-kerberos).
+     - For MAC users:
+         - Installation for [MAC clients](https://devices.docs.cern.ch/devices/mac/AboutKerberosAndSsh/).
+         - If you have installed `conda` before setting up Kerberos have a look to [troubleshooting](https://devices.docs.cern.ch/devices/mac/AboutKerberosAndSsh/#troubleshooting).
+
+## 2FA 
+
+Most of the times you will be accessing a CERN service (email, aiadm...), you will need a two-factor-authentication (2FA) to identify yourself. To configure CERN 2FA: 
+
+ - follow this [documentation](https://auth.docs.cern.ch/user-documentation/two-factor-authentication/) - Within this link you will find a step-by-step tutorial (CERN account needed).
+
 ## lxplus
+
+```ssh <cern-user-name>@lxplus[NONE/7/8/9].cern.ch```
+
+The `lxplus` machines should contain common CERN packages. Among others, these machines (should) have already installed `gfal2`, `fts`, `eos` clients. 
 
 ## aiadm
 
-# tbag Password Safe
+```ssh <cern-user-name>@aiadm.cern.ch```
+
+Once connected, services as `tbag` can be accessed.
+
+## tbag Password Safe
 
 You can find the CERN documentation [here](https://configdocs.web.cern.ch/secrets/adding.html), useful commands are:
 
@@ -53,6 +75,33 @@ subcommands:
     showkeys            Show all keys for the given host, hostgroup or service
 ```
 
+## `ssh` config
+
+In order to save some time every time you are making a `ssh` connection, you can define a `ProxyJump` to go through CERN `lxplus` to your `vm`:
+
+```bash
+# ** Working for MAC OS. Might differ for Linux/Windows OS **
+
+# Use ssh agent if you want to forward your rsa key securely!
+ForwardAgent yes
+
+# Enable ssh <pcname>, which resolves to <pcname>.cern.ch
+CanonicalDomains cern.ch
+CanonicalizeHostname yes
+
+Host lxplus.cern.ch aiadm.cern.ch lxtunnel.cern.ch lxplus lxplus8 aiadm lxtunnel
+  User <cern-user>
+  GSSAPIAuthentication yes
+  GSSAPIDelegateCredentials yes
+  ForwardX11 yes
+
+Host vm
+    HostName <your-vm-name>.cern.ch
+    User root
+    ProxyJump lxplus
+    AddressFamily inet
+```
+
 ## Create an ssh key and add it to `.gitconfig`
 
 Follow the instructions [here](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent) and then do:
@@ -69,52 +118,6 @@ Follow the instructions [here](https://docs.github.com/en/authentication/connect
 [gpg]
         format = ssh
 ```
-
-## `ssh` config
-
-In order to save some time you can define a `ProxyJump` to go through CERN `lxplus` to your `vm`:
-
-```bash
-# ** Working for MAC OS. Might differ for Linux/Windows OS **
-
-# Use ssh agent if you want to forward your rsa key securely!
-ForwardAgent yes
-
-# Enable ssh <pcname>, which resolves to <pcname>.cern.ch
-CanonicalDomains cern.ch
-CanonicalizeHostname yes
-
-Host lxplus
-  HostName lxplus
-
-Host lxplus8
-  HostName lxplus8
-
-Host local
-  HostName local
-
-Host *.cern.ch
-  User <user>
-  GSSAPIAuthentication yes
-  GSSAPIDelegateCredentials yes
-  ForwardX11 yes
-
-Host vm
-    HostName <your-vm>.cern.ch
-    User root
-    ProxyJump lxplus
-    AddressFamily inet
-```
-
-## Kerberos
- - To set up Kerberos in your computer, follow this documentation: [Accessing CERN Linux machines via Kerberos](https://linux.web.cern.ch/docs/kerberos-access/#accessing-cern-linux-machines-via-kerberos).
-     - For MAC users:
-         - Installation for [MAC clients](https://devices.docs.cern.ch/devices/mac/AboutKerberosAndSsh/).
-         - If you have installed `conda` before setting up Kerberos have a look to [troubleshooting](https://devices.docs.cern.ch/devices/mac/AboutKerberosAndSsh/#troubleshooting).
-
-## 2FA 
- - Follow this [documentation](https://auth.docs.cern.ch/user-documentation/two-factor-authentication/).
- - Within this link you will find a step-by-step tutorial (CERN login needed).
 
 ## Create a VM in OpenStack@CERN
  - Follow the [CERN OpenStack documentation](https://clouddocs.web.cern.ch/tutorial/create_your_openstack_profile.html)
