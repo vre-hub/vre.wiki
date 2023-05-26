@@ -29,6 +29,8 @@ While Rucio relies on CERN Host- and Grid Robot Certificates, we also have a glo
 
 The TLS key and cert can be found in `tbag`.
 
+In the future Certificates shall be issued automatically within the cluster through `cert-manager`, [please refer to](https://kubernetes.docs.cern.ch/docs/security/certificates/) for more information on CERN setup.
+
 ## Database
 
 The VRE databases run in an instance on CERNs Database On Demand (DBOD). The instance is called `vre` and connections details can be found in [tbag](https://github.com/cern-vre/cern-vre/wiki/Developer-Setup#tbag-password-safe).
