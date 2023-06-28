@@ -37,7 +37,7 @@ You can find the CERN documentation [here](https://configdocs.web.cern.ch/secret
 * `tbag showkeys --hg <hostgroup>`
 * `tbag show --hg <hostgroup> <keyname>`
 * `tbag set --hg <hostgroup> <new-keyname>` then enter the secret key when prompted
-
+Our <hostgroup> is tbag showkeys `escapewp2c`. 
 The output of `--help`:
 
 ```bash
@@ -102,7 +102,7 @@ Host vm
     AddressFamily inet
 ```
 
-## Create an ssh key and add it to `.gitconfig`
+## Create a ssh key and add it to `.gitconfig`
 
 Follow the instructions [here](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent) and then do:
 
@@ -120,13 +120,16 @@ Follow the instructions [here](https://docs.github.com/en/authentication/connect
 ```
 
 ## Create a VM in OpenStack@CERN
- - Follow the [CERN OpenStack documentation](https://clouddocs.web.cern.ch/tutorial/create_your_openstack_profile.html)
+ - Follow the [CERN OpenStack documentation](https://clouddocs.web.cern.ch/tutorial/create_your_openstack_profile.html) 
+ - Log in the [CERN Openstack](https://openstack.cern.ch/project/) to see all the VMs composing the cluster. On the top, be sure to be in the `ESCAPE WP2 CERN` project and in the `cern` region. 
 
-# Database Administration
+# Database Operations
+
+The database of the Data Lake is the central component of the VRE. In our case, it is a PostegreSQL database, but you can decide the one that suits you best. It is managed with Rucio, but accessed by the Jupyterhub extension, by Reana and by Dask. It is therefore crucial to be able to interact and inspect the database and get comfortable with tools to do so. Here are a few suggestions. 
 
 ## PSQL CLI (Postgres)
 
-Download the [PSQL Tools](https://www.postgresql.org/download/), install them, and connect to an instance like so: `psql -h <instance-url> -U <admin-user> -p <port>`
+Download the [PSQL Tools](https://www.postgresql.org/download/), install them, and connect to an instance with `psql -h <instance-url> -U <admin-user> -p <port>`. 
 
 Useful commands:
 
@@ -141,11 +144,7 @@ Useful commands:
 
 Additional documentation can be found [here](https://www.postgresql.org/docs/current/app-psql.html).
 
-## DBeaver GUI
+## Desktop applications
 
-### Connect to the ESCAPE cluster DB
-
- - Download the DBeaver
- - Credentials can be found in the CERN VRE `tbag` in `aiadm`
- - Open `DBeaver` > tab `Database` > `New database connection` > `Oracle`
-   - Complete the following fields with the information found in `tbag`: `Host`, `Port`, `Database (service Name)`, `Username` and `Password`.
+We suggest using an application to view the data instead of interacting with it from the terminal. Get the passwords to access the DB with `tbag` in `aiadm` (see above).
+Download [pgAdmin](https://www.pgadmin.org/) or [DBeaver](https://dbeaver.io/) and add the new database connection with all the necessary information (in DBeaver, for example, Open `DBeaver` > tab `Database` > `New database connection` > `PostgreSQL`). 
