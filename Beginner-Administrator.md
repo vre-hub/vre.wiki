@@ -12,25 +12,25 @@ To be able to access most of CERN services without tipping every time your passw
          - Installation for [MAC clients](https://devices.docs.cern.ch/devices/mac/AboutKerberosAndSsh/).
          - If you have installed `conda` before setting up Kerberos have a look to [troubleshooting](https://devices.docs.cern.ch/devices/mac/AboutKerberosAndSsh/#troubleshooting).
 
-## 2FA 
+## 2 Factor Authentication 
 
 Most of the times you will be accessing a CERN service (email, aiadm...), you will need a two-factor-authentication (2FA) to identify yourself. To configure CERN 2FA: 
 
  - follow this [documentation](https://auth.docs.cern.ch/user-documentation/two-factor-authentication/) - Within this link you will find a step-by-step tutorial (CERN account needed).
 
-## lxplus
+## Computing Resources
+
+Access the main computing resources used by all experiments at CERN and connected to large file systems. These are `lxplus` and `aiadm`. 
 
 ```ssh <cern-user-name>@lxplus[NONE/7/8/9].cern.ch```
 
 The `lxplus` machines should contain common CERN packages. Among others, these machines (should) have already installed `gfal2`, `fts`, `eos` clients. 
 
-## aiadm
-
 ```ssh <cern-user-name>@aiadm.cern.ch```
 
 Once connected, services as `tbag` can be accessed.
 
-## tbag Password Safe
+## Password Security with tbag
 
 You can find the CERN documentation [here](https://configdocs.web.cern.ch/secrets/adding.html), useful commands are:
 
@@ -75,7 +75,7 @@ subcommands:
     showkeys            Show all keys for the given host, hostgroup or service
 ```
 
-## `ssh` config
+## Configure ssh connection
 
 In order to save some time every time you are making a `ssh` connection, you can define a `ProxyJump` to go through CERN `lxplus` to your `vm`:
 
@@ -102,7 +102,7 @@ Host vm
     AddressFamily inet
 ```
 
-## Create a ssh key and add it to `.gitconfig`
+## ssh key for `.gitconfig`
 
 Follow the instructions [here](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent) and then do:
 
@@ -119,8 +119,8 @@ Follow the instructions [here](https://docs.github.com/en/authentication/connect
         format = ssh
 ```
 
-## Create a VM in OpenStack@CERN
- - Follow the [CERN OpenStack documentation](https://clouddocs.web.cern.ch/tutorial/create_your_openstack_profile.html) 
+## OpenStack@CERN
+ - To create a Virtual Machine, follow the [CERN OpenStack documentation](https://clouddocs.web.cern.ch/tutorial/create_your_openstack_profile.html) 
  - Log in the [CERN Openstack](https://openstack.cern.ch/project/) to see all the VMs composing the cluster. On the top, be sure to be in the `ESCAPE WP2 CERN` project and in the `cern` region. 
 
 # Database Operations
