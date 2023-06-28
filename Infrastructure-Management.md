@@ -140,7 +140,7 @@ openstack server show <name>
 ```bash
 kubectl label <node-name> role=ingress
 kubectl label <node-name> role=ingress
-``
+```
 
 ## IaC
 
