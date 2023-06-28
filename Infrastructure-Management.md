@@ -10,7 +10,7 @@ Resources are created either via [Terraform](https://www.terraform.io/) or [flux
 | --- | --- |
 | shared-services | Namespace for shared resources |
 | flux-system | Namespace for flux |
-| rucio | Namespace for rucio resources |
+| rucio-vre | Namespace for rucio resources |
 | reana | Namespace for reana resources |
 | monitoring | Namespace for monitoring resources |
 | app | Namespace for apps, like the landing page|
@@ -201,18 +201,6 @@ resource "helm_release" "rucio-server-chart" {
 
 Flux was installed manually via: `flux bootstrap github --owner=vre-hub --repository=vre --branch=main --path=infrastructure/cluster/flux --author-name flux-ops`
 
-Manifests inside the path `infrastructure/cluster/flux` will be automatically deployed to the VRE cluster.
+Manifests inside the path `infrastructure/cluster/flux-v2` will be automatically deployed to the VRE cluster.
 
 Refer to the [official flux docs](https://fluxcd.io/flux/) for information on adding manifests e. g. helm charts and *kustomizations*.
-
-
-
-# Additional notes on the ESCAPE GitOps cluster
-
-This [page](https://datalake-rucio.docs.cern.ch/) links to the documentation regarding the ESCAPE cluster. Here you will be able to find documentation about:
-* How to authenticate using the ESCAPE IAM service / OpenID tokens.
-* How to get and upload a x509 certificate to your IAM account.
-* Quickstart with RUCIO CLI basic commands.
-* How to explore the ESCAPE Data Lake, upload files and create scopes.
-* Documentation about the Reana - Rucio integration.
-* Basic documentation on the GitOps monitoring infra.
