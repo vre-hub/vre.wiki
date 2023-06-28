@@ -123,12 +123,7 @@ The LoadBalancer is created automatically (see [LBaas CERN](https://clouddocs.we
 openstack loadbalancer set --description my-domain-name mylb
 ```
 
-**Option B:** `NodePort` and `Ingress`, this requires several worker nodes set with `role=ingress`:
-
-```bash
-kubectl label <node-name> role=ingress
-kubectl label <node-name> role=ingress
-```
+To open the firewall for the services that have been created, follow [this](https://kubernetes.docs.cern.ch/docs/security/certificates/), which will create some certificates to allow external traffic. The CERN e-group is in our case called `ESCAPE-WP2-CERN-ACME-LANDBSET` and we have a [set](https://landb.cern.ch/portal/sets/details?name=ESCAPE-WP2-CERN-ACME) associated to it called `ESCAPE-WP2-CERN-ACME`. 
 
 Some useful commands:
 
@@ -140,6 +135,12 @@ openstack server show <server>
 openstack server unset --property <property> <server>
 openstack server show <name>
 ```
+**Option B:** `NodePort` and `Ingress`, this requires several worker nodes set with `role=ingress`:
+
+```bash
+kubectl label <node-name> role=ingress
+kubectl label <node-name> role=ingress
+``
 
 ## IaC
 
