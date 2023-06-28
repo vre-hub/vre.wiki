@@ -15,12 +15,13 @@ Further, you'll need the OpenStack RC configuration and the kubeconfig (once the
 The repo is designed to be a Monorepo, containing all relevant files to this project:
 
 * `.github`: Workflows
-* `adm` additonal configuration files
-* `iac`: Infrastructure as Code
-    * `scripts`: Scripts used for the infrastructure
-    * `secrets`: sealed secrets
-        * `tmp_local_secrets`: not tracked dir for local secrets to work with the scripts
-    * `tf`: Terraform files
-        * `cluster`: Cluster main files
-        * `modules`: Terraform modules used in the cluster
+* `containers`: automated build of Docker images for operations of the VRE cluster. 
+* `infrastructure`:
+    * `cluster`
+       * `flux-v2`: Flux files. The main software is applied to the cluster via flux in a standard gitops way. Whenever a commit is done on the `main` branch of this repository, the changes are automatically deployed and propagated to the VE cluster. 
+       * `manual`: initial manual deployment to test 
+       * `tf`: Terraform files. Some VRE utilities are applied with Terraform, such as the cluster creation. 
+    * `scripts`: bash scripts to create the cluster, to create secrets, to validate flux, etc. 
+    * `secrets`: all secrets encrypted with [sealed secrets](https://github.com/bitnami-labs/sealed-secrets)
+       
 
