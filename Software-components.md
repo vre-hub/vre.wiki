@@ -31,15 +31,15 @@ Apply the Rucio helm charts by f[providing your specific values.yaml files store
 ## 5. Authentication
 Connection to any third-party authentication service, in this case the [ESCAPE-IAM](https://iam-escape.cloud.cnaf.infn.it/) instance. 
 The authentication is managed through OIDC tokens. 
-To achieve the users' authentication to the VRE Rucio instance. a connection between IAM and Rucio needs to be achieved. We are managing the Rucio instance, while the IAM instance is managed by CNAF admins. 
+To achieve the users' authentication to the VRE Rucio instance, a connection between IAM and Rucio needs to be achieved. We are managing the Rucio instance, while the IAM instance is managed by CNAF admins. 
 The set-up is straight forward. Before starting, you need to have:
 - The Rucio servers (main+auth) running, as described in the [Rucio server chart](https://github.com/cern-vre/cern-vre/blob/main/iac/tf/cluster/rucio/values-server.yaml). Apply these to your K8s cluster via Terraform and check that the service gets created correctly. 
 - Your Rucio DB needs to be already [initiated correctly](https://github.com/rucio/containers/tree/master/init). 
 
-Once you have this ready, register two new clients from the [MitreID IAM bashboard](https://iam-escape.cloud.cnaf.infn.it/dashboard#!/clients). You can name them however you want, mine are:
+Once you have this ready, register two new clients from the [MitreID IAM bashboard](https://iam-escape.cloud.cnaf.infn.it/dashboard#!/clients), as described in the [Rucio documentation](https://rucio.github.io/documentation/operator/installing_server/#server-configuration-for-open-id-connect-authnz). You can name them however you want, mine are:
 1. `cern-vre-rucio-admin` is the** ADMIN** client. 
 2. `cern-vre-rucio-auth` is the **AUTH **client. 
-For each of them, you have a client-id and a client-secret, and you can generate a 'registration access token'. Create a new idpsecret.json file and populate it as follows:
+For each of them, you have a `client-id` and a `client-secret`, and you can generate a 'registration access token'. Create a new `idpsecret.json` file and populate it as follows:
 
 ```
 {
