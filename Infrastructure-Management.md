@@ -134,7 +134,12 @@ openstack server unset --property <property> <server>
 openstack server show <name>
 ```
 
-To open the firewall for the services that have been created, make a [firewall request](https://kubernetes.docs.cern.ch/docs/security/firewall/). 
+To open the **firewall** for the services that have been created, make a [firewall request](https://kubernetes.docs.cern.ch/docs/security/firewall/). 
+
+These are our firewall openings details at CERN:
+- [main Rucio server](https://landb.cern.ch/portal/devices/LBAAS-64F8A002-4712-42D3-B92D-A52E0DACEE0D.CERN.CH)
+- [authentication Rucio server](https://landb.cern.ch/portal/devices/LBAAS-385ABF91-9A64-4C12-8793-087D770EF247.CERN.CH)
+- webui : TBD
 
 If you want to allow you to expose the services for getting a certificate from e.g. letsencrypt, follow [this](https://kubernetes.docs.cern.ch/docs/security/certificates/) documentation, which will create some certificates to allow external traffic. The CERN e-group is in our case called `ESCAPE-WP2-CERN-ACME-LANDBSET` and we have a [set](https://landb.cern.ch/portal/sets/details?name=ESCAPE-WP2-CERN-ACME) associated to it called `ESCAPE-WP2-CERN-ACME`. 
 
