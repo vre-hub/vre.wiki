@@ -16,6 +16,10 @@ Resources are created either via [Terraform](https://www.terraform.io/) or [flux
 | app | Namespace for apps, like the landing page|
 | jhub | Namespace for JupyterHub |
 
+## Networking and Firewall
+
+The two necessary services, Rucio and JupyterHub, are exposed to the internet. The ingress controllers are part of a LandDB set; see [here](https://clouddocs.web.cern.ch/networking/landb_network_management.html#external-access-through-firewall) for documentation. To add nodes as Adding new nodes s additional ingresses, add them to the LanDB set `VRE-INGRESS-NODES`.
+
 ## Certificates and Domains
 
 While Rucio relies on CERN Host- and Grid Robot Certificates, we also have a globally valid Sectigo certificate covering the following domains:
