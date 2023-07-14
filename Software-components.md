@@ -74,7 +74,7 @@ Last step is to run the iam-rucio-sync.py script, ideally as a cronjob, in a con
 
 If the synchronisation gives problems, execute the mapping manually:
 
-`rucio-admin identity add --account <account_name> --type OIDC --id "SUB=<look-in-IAM-user-info>, ISS=https://iam-escape.cloud.cnaf.infn.it/" --email "<user_email>"
+`rucio-admin identity add --account <account_name> --type OIDC --id "SUB=<look-in-IAM-user-info>, ISS=https://iam-escape.cloud.cnaf.infn.it/" --email "<user_email>"`
   
 You need root permissions, so you need to authenticate with Rucio from the root account, which has the following config:
 
