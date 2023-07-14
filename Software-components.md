@@ -72,6 +72,32 @@ After having injected this secret as a `helm_release_name`-idpsecrets as stated 
 
 Last step is to run the iam-rucio-sync.py script, ideally as a cronjob, in a container that has both server and client modules installed. This will populate the `accounts` table of the DB with all the IAM ESCAPE accounts. You can test run it from the  Rucio server pod by entering into the shell and executing the code as described in the [containers](https://github.com/cern-vre/containers/tree/main/iam-rucio-sync) repo. 
 
+If the synchronisation gives problems, execute the mapping manually:
+
+`rucio-admin identity add --account <account_name> --type OIDC --id "SUB=<look-in-IAM-user-info>, ISS=https://iam-escape.cloud.cnaf.infn.it/" --email "<user_email>"
+  
+You need root permissions, so you need to authenticate with Rucio from the root account, which has the following config:
+
+```
+[client]
+rucio_host = https://vre-rucio.cern.ch:443
+auth_host = https://vre-rucio-auth.cern.ch:443
+auth_type = userpass
+username = ddmlab
+password = <password_tbag>
+ca_cert = /etc/pki/tls/certs/CERN-bundle.pem
+account = root
+request_retries = 3
+protocol_stat_retries = 6
+oidc_issuer = escape
+oidc_polling = true
+
+[policy]
+permission = escape
+schema = escape
+lfn2pfn_algorithm_default = hash
+```
+
 When you now run the command 'rucio whoami' by providing a rucio.cfg that is similar to this:
 
 ```
@@ -82,13 +108,12 @@ ca_cert = /etc/pki/tls/certs/CERN-bundle.pem
 auth_type = oidc
 account = <your_IAM_account>
 oidc_audience = rucio
-oidc_scope = openid profile wlcg.groups fts:submit-transfer
+oidc_scope = openid profile wlcg wlcg.groups fts:submit-transfer offline_access 
 request_retries = 3
 oidc_issuer = escape
 oidc_polling = true
 auth_oidc_refresh_activate = true
-# oidc_audience = rucio
-oidc_scope = openid profile offline_access wlcg wlcg.groups
+oidc_audience = rucio
 
 [policy]
 permission = escape
