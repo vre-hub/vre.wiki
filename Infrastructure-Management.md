@@ -145,7 +145,15 @@ These are our firewall openings details at CERN:
 - [authentication Rucio server](https://landb.cern.ch/portal/devices/LBAAS-385ABF91-9A64-4C12-8793-087D770EF247.CERN.CH)
 - webui : TBD
 
-If you want to allow you to expose the services for getting a certificate from e.g. letsencrypt, follow [this](https://kubernetes.docs.cern.ch/docs/security/certificates/) documentation, which will create some certificates to allow external traffic. The CERN e-group is in our case called `ESCAPE-WP2-CERN-ACME-LANDBSET` and we have a [set](https://landb.cern.ch/portal/sets/details?name=ESCAPE-WP2-CERN-ACME) associated to it called `ESCAPE-WP2-CERN-ACME`. 
+If you want to allow you to expose the services for getting a certificate from e.g. lets encrypt, follow [this](https://kubernetes.docs.cern.ch/docs/security/certificates/) documentation, which will create some certificates to allow external traffic. The CERN e-group is in our case called `ESCAPE-WP2-CERN-ACME-LANDBSET` and we have a [set](https://landb.cern.ch/portal/sets/details?name=ESCAPE-WP2-CERN-ACME) associated to it called `ESCAPE-WP2-CERN-ACME`. 
+
+If you experience slow service issues, or you want to find out about [LoadBalancing at CERN](https://clouddocs.web.cern.ch/networking/load_balancing.html):
+-Firewall
+https://clouddocs.web.cern.ch/containers/tutorials/firewall.html
+-Session Persistence
+https://clouddocs.web.cern.ch/networking/load_balancing.html#session-persistence
+-Getting a keytab for a load balancer
+https://clouddocs.web.cern.ch/networking/load_balancing.html#getting-a-keytab-for-a-load-balancer
 
 
 **Option B:** `NodePort` and `Ingress`, this requires several worker nodes set with `role=ingress`:
