@@ -6,7 +6,7 @@ The following contains detailed information on the installed cluster components,
 
 ## 1. Certificates and secrets 
 
-Some secrets need to be created before applying the Rucio Helm charts via Terraform. A script with instructions can be found [here](https://github.com/cern-vre/cern-vre/blob/main/iac/scripts/create_rucio_secrets.sh). 
+Some secrets need to be created before applying the Rucio Helm charts via Terraform. A script with instructions can be found [here](https://github.com/vre-hub/vre/blob/main/infrastructure/scripts/create_rucio_secrets.sh). 
 In order to generate the host certificates, head to the [CERN CA](https://ca.cern.ch/ca/host/Request.aspx?template=ee2host) website and create new grid host certificates for the main server, for the auth server, for the webui, specifying your desired DAN names (ours are vre-rucio.cern.ch, vre-rucio-auth.cern.ch, vre-rucio-ui.cern.ch).
 The secrets will be encrypted with **sealed-secrets**. The CERN Openstack `nginx-ingress-controller` pod in the `kube-system` namespace has a `validatingwebhookconfiguration` named `ingress-nginx-admission` that needs to be deleted in order for the nginx ingress controller to be able to reach the K8s API. 
 
