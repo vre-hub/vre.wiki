@@ -307,6 +307,39 @@ Examples of containers/scripts set up as cronjobs that populated the dashboard c
  - Population of rucio [DID dashboard](https://github.com/ESCAPE-WP2/rucio-stats-dids).
  - Population of rucio [replicas dashboard](https://github.com/ESCAPE-WP2/rucio-stats-replicas). 
 
+# CronJobs
+
+Most of the VRE operation cronjobs are sharing a `BASE` image with the common software shared between all the cron containers.
+All the VRE containers can be found [within the VRE repository](https://github.com/vre-hub/vre/tree/main/containers).
+
+### `vre-base-ops`
+
+Starting from a `BASEIMAGE=rucio/rucio-server:release-1.30.0` base image, the base-ops container has the following software installed: [vre-base-ops Docker file](https://github.com/vre-hub/vre/blob/main/containers/base-ops/Dockerfile)
+
+** TO BE NOTED ** that the persistant way of downloading an updated `CERN-bundle.pem` file is the following
+
+```Dockerfile
+# In a Dockerfile
+(...)
+COPY ./linuxsupport7s-stable.repo /etc/yum.repos.d/
+RUN yum install -y CERN-CA-certs
+```
+what adds a `CERN-bundle.pem` file (among others) into the `/etc/pki/tls/certs/` directory.
+TBC.
+
+## Rucio related containers
+### `rucio-noise`
+Uses the `vre-base-ops` latest stable version.
+TBC.
+
+### `iam-rucio-sync`
+Uses the `vre-base-ops` latest stable version.
+TBC.
+
+### `rucio-client`
+Uses a `BASEIMAGE=rucio/rucio-client:release-1.30.0` as a base image
+TBC.
+
 
 # CVMFS - CERN-VM File System
 
