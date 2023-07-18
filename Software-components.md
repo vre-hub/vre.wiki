@@ -324,6 +324,20 @@ Starting from a `BASEIMAGE=rucio/rucio-server:release-1.30.0` base image, the ba
 COPY ./linuxsupport7s-stable.repo /etc/yum.repos.d/
 RUN yum install -y CERN-CA-certs
 ```
+with
+```bash
+> cat linuxsupport7s-stable.repo
+# Example modified for cc7 taken from https://gitlab.cern.ch/linuxsupport/rpmci/-/blob/master/kojicli/linuxsupport8s-stable.repo 
+[linuxsupport7s-stable]
+name=linuxsupport [stable]
+baseurl=https://linuxsoft.cern.ch/cern/centos/7/cern/$basearch
+enabled=1
+gpgcheck=False
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-koji file:///etc/pki/rpm-gpg/RPM-GPG-KEY-kojiv2
+priority=1
+protect=1
+```
+
 what adds a `CERN-bundle.pem` file (among others) into the `/etc/pki/tls/certs/` directory.
 TBC.
 
