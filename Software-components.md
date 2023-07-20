@@ -157,9 +157,6 @@ Before adding any RSE to the RUCIO instance:
  - Then test if you can interact with the endpoint using **Gfal** (local-SE).
  - Last check will be testing the the connection/communication between SEs using **FTS**.
 
-### Using CRIC
-To be completed
-
 ### Using rucio CLI
 First of all you'll need to identify with RUCIO, f. ex, using a `rucio.cfg` file.
 
