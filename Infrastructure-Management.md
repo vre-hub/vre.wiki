@@ -37,7 +37,7 @@ In the future Certificates shall be issued automatically within the cluster thro
 
 ## Database
 
-The VRE databases run in an instance on CERNs Database On Demand (DBOD). The instance is called `vre` and connections details can be found in [tbag](https://github.com/cern-vre/cern-vre/wiki/Developer-Setup#tbag-password-safe).
+The VRE databases run in an instance on CERNs Database On Demand (DBOD). The instance is called `vre` and connections details can be found in [tbag](https://github.com/cern-vre/cern-vre/wiki/Developer-Setup#tbag-password-safe) (each db has a dedicated r/w user for usage with an application - do not use the main admin user).
 
 URL: https://dbod.web.cern.ch/
 User Guide: https://dbod-user-guide.web.cern.ch/
