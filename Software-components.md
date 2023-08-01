@@ -339,7 +339,7 @@ All the VRE containers can be found [within the VRE repository](https://github.c
 
 Starting from a `BASEIMAGE=rucio/rucio-server:release-1.30.0` base image, the base-ops container has the following software installed: [vre-base-ops Docker file](https://github.com/vre-hub/vre/blob/main/containers/base-ops/Dockerfile)
 
-This image should interact with different RUCIO and grid components. Please check the [Certifiates and secrets](#1.-Certificates-and-secrets) section to see how to install (in a persistant way) certain certificates.
+This image should interact with different RUCIO and grid components. Please check the [Certificates and secrets](#1-certificates-and-secrets) section to see how to install (in a persistant way) certain certificates.
 
 ## Rucio related containers
 ### `rucio-noise`
