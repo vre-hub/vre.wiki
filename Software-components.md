@@ -10,13 +10,14 @@ Some secrets need to be created before applying the Rucio Helm charts via Terraf
 In order to generate the host certificates, head to the [CERN CA](https://ca.cern.ch/ca/host/Request.aspx?template=ee2host) website and create new grid host certificates for the main server, for the auth server, for the webui, specifying your desired DAN names (ours are vre-rucio.cern.ch, vre-rucio-auth.cern.ch, vre-rucio-ui.cern.ch).
 The secrets will be encrypted with **sealed-secrets**. The CERN Openstack `nginx-ingress-controller` pod in the `kube-system` namespace has a `validatingwebhookconfiguration` named `ingress-nginx-admission` that needs to be deleted in order for the nginx ingress controller to be able to reach the K8s API. 
 
-** TO BE NOTED ** that the persistant way of downloading an updated `CERN-bundle.pem` file is the following
+### CERN CA certificates
 
-```Dockerfile
-# In a Dockerfile
-(...)
-COPY ./linuxsupport7s-stable.repo /etc/yum.repos.d/
-RUN yum install -y CERN-CA-certs
+The way to install the CA certificates in a persistant and updated way is the following
+
+#### Centos based OS
+```bash
+> vi /etc/yum.repos.d/linuxsupport7s-stable.repo
+> yum install -y CERN-CA-certs
 ```
 with
 ```bash
@@ -33,7 +34,23 @@ protect=1
 ```
 
 what adds a `CERN-bundle.pem` file (among others) into the `/etc/pki/tls/certs/` directory.
-TBC.
+
+#### Ubuntu based OS
+`rpm`s cannot be installed on `apt` based systems. Thus add the "bundle" file manually.
+```
+> curl -fsSL 'https://cafiles.cern.ch/cafiles/certificates/CERN%20Root%20Certification%20Authority%202.crt' | openssl x509 -inform DER -out /tmp/cernrootca2.crt
+> curl -fsSL 'https://cafiles.cern.ch/cafiles/certificates/CERN%20Grid%20Certification%20Authority(1).crt' -o /tmp/cerngridca.crt
+> curl -fsSL 'https://cafiles.cern.ch/cafiles/certificates/CERN%20Certification%20Authority(2).crt' -o /tmp/cernca.crt
+> mv /tmp/cernrootca2.crt /tmp/cerngridca.crt /tmp/cernca.crt /usr/local/share/ca-certificates/ 
+update-ca-certificates
+# Move the files anywhere or merge them into a single file. For example;
+# cat cernrootca2.crt >> /certs/rucio_ca.crt
+# cat cerngridca.crt >> /certs/rucio_ca.crt
+# cat cernca.crt >> /certs/rucio_ca.crt
+```
+
+#### Bundle CA files
+Both methods provide the same output file. However, the `CERN-ca-bundle.pem`, contains a fourth and extra certificate. 
 
 
 ## 2. Database
