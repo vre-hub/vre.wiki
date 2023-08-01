@@ -10,6 +10,32 @@ Some secrets need to be created before applying the Rucio Helm charts via Terraf
 In order to generate the host certificates, head to the [CERN CA](https://ca.cern.ch/ca/host/Request.aspx?template=ee2host) website and create new grid host certificates for the main server, for the auth server, for the webui, specifying your desired DAN names (ours are vre-rucio.cern.ch, vre-rucio-auth.cern.ch, vre-rucio-ui.cern.ch).
 The secrets will be encrypted with **sealed-secrets**. The CERN Openstack `nginx-ingress-controller` pod in the `kube-system` namespace has a `validatingwebhookconfiguration` named `ingress-nginx-admission` that needs to be deleted in order for the nginx ingress controller to be able to reach the K8s API. 
 
+** TO BE NOTED ** that the persistant way of downloading an updated `CERN-bundle.pem` file is the following
+
+```Dockerfile
+# In a Dockerfile
+(...)
+COPY ./linuxsupport7s-stable.repo /etc/yum.repos.d/
+RUN yum install -y CERN-CA-certs
+```
+with
+```bash
+> cat linuxsupport7s-stable.repo
+# Example modified for cc7 taken from https://gitlab.cern.ch/linuxsupport/rpmci/-/blob/master/kojicli/linuxsupport8s-stable.repo 
+[linuxsupport7s-stable]
+name=linuxsupport [stable]
+baseurl=https://linuxsoft.cern.ch/cern/centos/7/cern/$basearch
+enabled=1
+gpgcheck=False
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-koji file:///etc/pki/rpm-gpg/RPM-GPG-KEY-kojiv2
+priority=1
+protect=1
+```
+
+what adds a `CERN-bundle.pem` file (among others) into the `/etc/pki/tls/certs/` directory.
+TBC.
+
+
 ## 2. Database
 * requesting a DBOD instance at CERN (postgres better than Oracle)
 * configure psql to connect and mange it
@@ -313,30 +339,7 @@ All the VRE containers can be found [within the VRE repository](https://github.c
 
 Starting from a `BASEIMAGE=rucio/rucio-server:release-1.30.0` base image, the base-ops container has the following software installed: [vre-base-ops Docker file](https://github.com/vre-hub/vre/blob/main/containers/base-ops/Dockerfile)
 
-** TO BE NOTED ** that the persistant way of downloading an updated `CERN-bundle.pem` file is the following
-
-```Dockerfile
-# In a Dockerfile
-(...)
-COPY ./linuxsupport7s-stable.repo /etc/yum.repos.d/
-RUN yum install -y CERN-CA-certs
-```
-with
-```bash
-> cat linuxsupport7s-stable.repo
-# Example modified for cc7 taken from https://gitlab.cern.ch/linuxsupport/rpmci/-/blob/master/kojicli/linuxsupport8s-stable.repo 
-[linuxsupport7s-stable]
-name=linuxsupport [stable]
-baseurl=https://linuxsoft.cern.ch/cern/centos/7/cern/$basearch
-enabled=1
-gpgcheck=False
-gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-koji file:///etc/pki/rpm-gpg/RPM-GPG-KEY-kojiv2
-priority=1
-protect=1
-```
-
-what adds a `CERN-bundle.pem` file (among others) into the `/etc/pki/tls/certs/` directory.
-TBC.
+This image should interact with different RUCIO and grid components. Please check the [Certifiates and secrets](#1.-Certificates-and-secrets) section to see how to install (in a persistant way) certain certificates.
 
 ## Rucio related containers
 ### `rucio-noise`
