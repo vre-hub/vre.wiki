@@ -49,6 +49,8 @@ update-ca-certificates
 # cat cernca.crt >> /certs/rucio_ca.crt
 ```
 
+For info, the `update-ca-certificates` command updates the `/etc/ssl/certs` ([command description](https://manpages.ubuntu.com/manpages/xenial/man8/update-ca-certificates.8.html#:~:text=update%2Dca%2Dcertificates%20is%20a,conf.)).
+
 #### Bundle CA files
 Both methods provide the same output file. However, the `CERN-ca-bundle.pem`, contains a fourth and extra certificate. 
 
