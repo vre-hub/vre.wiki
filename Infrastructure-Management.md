@@ -12,8 +12,6 @@ Resources are created either via [Terraform](https://www.terraform.io/) or [flux
 | flux-system | Namespace for flux |
 | rucio-vre | Namespace for rucio resources |
 | reana | Namespace for reana resources |
-| monitoring | Namespace for monitoring resources |
-| app | Namespace for apps, like the landing page|
 | jhub | Namespace for JupyterHub |
 
 ## Networking and Firewall
@@ -29,11 +27,11 @@ While Rucio relies on CERN Host- and Grid Robot Certificates, we also have a glo
 * rucio-ui-vre.cern.ch (not used atm)
 * rucio-vre.cern.ch (not used atm)
 * reana-vre.cern.ch (not used atm)
-* nb-vre.cern.ch (used for JupyterHub)
+* jhub-vre.cern.ch (used for JupyterHub)
 
 The TLS key and cert can be found in `tbag`.
 
-In the future Certificates shall be issued automatically within the cluster through `cert-manager`, [please refer to](https://kubernetes.docs.cern.ch/docs/security/certificates/) for more information on CERN setup.
+In the future, certificates shall be issued automatically within the cluster through `cert-manager`, [please refer to](https://kubernetes.docs.cern.ch/docs/security/certificates/) for more information on CERN setup.
 
 ## Database
 
@@ -42,7 +40,7 @@ The VRE databases run in an instance on CERNs Database On Demand (DBOD). The ins
 URL: https://dbod.web.cern.ch/
 User Guide: https://dbod-user-guide.web.cern.ch/
 
-At the moment there are three central databases in the `vre` `postgres` instance:
+At the moment, there are three central databases in the `vre` `postgres` instance:
 
 * `rucio` for the Rucio Helm Chart Installation `rucio-cvre-*`
 * `reana` for the REANA Helm Chart Installation `reana-cvre-*`
@@ -70,7 +68,7 @@ List of databases
 (9 rows)
 ```
 
-Additional databases may be added, see the [PSQL section](https://github.com/cern-vre/cern-vre/wiki/Developer-Setup#psql-cli-postgres). This requires adding the host to `pg_hba.conf` (edit on the DBOD Dashboard - see DBOD docs and [here](https://www.postgresql.org/docs/current/auth-pg-hba-conf.html):
+Additional databases may be added; see the [PSQL section](https://github.com/cern-vre/cern-vre/wiki/Developer-Setup#psql-cli-postgres). This requires adding the host to `pg_hba.conf` (edit on the DBOD Dashboard - see DBOD docs and [here](https://www.postgresql.org/docs/current/auth-pg-hba-conf.html):
 
 ```bash
 ..
@@ -226,3 +224,9 @@ Flux was installed manually via: `flux bootstrap github --owner=vre-hub --reposi
 Manifests inside the path `infrastructure/cluster/flux-v2` will be automatically deployed to the VRE cluster.
 
 Refer to the [official flux docs](https://fluxcd.io/flux/) for information on adding manifests e. g. helm charts and *kustomizations*.
+
+### EOS
+
+EOS is mounted through a daemon set to labelled nodes and allows the mount propagation to the users in JupyterLab.
+For specific setup instructions, refer to the [EOS Docs](https://eos-docs.web.cern.ch/diopside/manual/using.html#oauth2-for-authentication) and the [CERN K8s EOS Docs](https://kubernetes.docs.cern.ch/docs/storage/eos/). Important is that the OAuth token as at least rw (`chmod 0600`) permission set.
+
