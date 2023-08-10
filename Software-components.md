@@ -460,7 +460,16 @@ or
 
 # Reana
 
-tbd
+1. Apply the `reana-release.yaml` helm chart via flux, keeping the ingress disabled as the default Reana ingress is Traefik, while at CERN Openstack already deploys `nginx` as the ingress controller. 
+2. Once the helm chart is applied correctly, add the DNS name (`reana-vre.cern.ch`) as a label to the ingress nodes, like the `jhub` label as well:
+
+```
+openstack server set --property landb-alias=jhub-vre--load-1-,reana-vre--load-1- cern-vre-bl53fcf4f77h-node-0 
+openstack server set --property landb-alias=jhub-vre--load-2-,reana-vre--load-2- cern-vre-bl53fcf4f77h-node-1
+openstack server set --property landb-alias=jhub-vre--load-3-,reana-vre--load-3- cern-vre-bl53fcf4f77h-node-2
+```
+3. Apply the `reana-ingress.yaml` manually: the `letsencrypt` annotation should create the secret `cert-manager-tls-ingress-secret-reana` automatically. 
+4. Navigate to `reana-vre.cern.ch`
 
 # JupyterHub
 
