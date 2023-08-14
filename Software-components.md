@@ -461,15 +461,18 @@ or
 # Reana
 
 1. Apply the `reana-release.yaml` helm chart via flux, keeping the ingress disabled as the default Reana ingress is Traefik, while at CERN Openstack already deploys `nginx` as the ingress controller. 
-2. Once the helm chart is applied correctly, add the DNS name (`reana-vre.cern.ch`) as a label to the ingress nodes, like the `jhub` label as well:
+2. If you are using your own DB instance, change the configuration with DB name, host and port in the helm chart, delete the secret `<your-reana-helm-release>-db-secrets` which contains the username and password and re-apply your own as in the `infrastructure/scripts/create-reana-secrets.sh`. NOTE THAT THE SECRET GETS UPDATED EVERY TIME YOU APPLY A RELEASE, so make sure you check the db secret is you own and not the default one once you do some development that requires you to re-apply changes.  
+Initialise the DB as described in the helm chart. If you are using k9s, type `:helm` and press enter on the `<your-reana-helm-release>` name for instructions. 
+3. Once the helm chart is applied correctly, add the DNS name (`reana-vre.cern.ch`) as a label to the ingress nodes, like the `jhub` label as well:
 
 ```
 openstack server set --property landb-alias=jhub-vre--load-1-,reana-vre--load-1- cern-vre-bl53fcf4f77h-node-0 
 openstack server set --property landb-alias=jhub-vre--load-2-,reana-vre--load-2- cern-vre-bl53fcf4f77h-node-1
 openstack server set --property landb-alias=jhub-vre--load-3-,reana-vre--load-3- cern-vre-bl53fcf4f77h-node-2
 ```
-3. Apply the `reana-ingress.yaml` manually: the `letsencrypt` annotation should create the secret `cert-manager-tls-ingress-secret-reana` automatically. 
-4. Navigate to `reana-vre.cern.ch`
+4. Apply the `reana-ingress.yaml` manually: the `letsencrypt` annotation should create the secret `cert-manager-tls-ingress-secret-reana` automatically. 
+5. Configure your identity provider. For this, follow the initial instructions on https://github.com/reanahub/docs.reana.io/pull/151/files. For the IAM ESCAPE idP the OpenID configuration is the following: https://iam-escape.cloud.cnaf.infn.it/.well-known/openid-configuration. The secrets of the IAM client acting on behalf of the application are stored in `reana-vre-iam-client`. 
+6. Navigate to `reana-vre.cern.ch` and log in with your IAM credentials. 
 
 # JupyterHub
 
