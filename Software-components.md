@@ -471,7 +471,24 @@ openstack server set --property landb-alias=jhub-vre--load-2-,reana-vre--load-2-
 openstack server set --property landb-alias=jhub-vre--load-3-,reana-vre--load-3- cern-vre-bl53fcf4f77h-node-2
 ```
 4. Apply the `reana-ingress.yaml` manually: the `letsencrypt` annotation should create the secret `cert-manager-tls-ingress-secret-reana` automatically. 
-5. Configure your identity provider. For this, follow the initial instructions on https://github.com/reanahub/docs.reana.io/pull/151/files. For the IAM ESCAPE idP the OpenID configuration is the following: https://iam-escape.cloud.cnaf.infn.it/.well-known/openid-configuration. The secrets of the IAM client acting on behalf of the application are stored in `reana-vre-iam-client`. 
+5. Configure your identity provider. For this, follow the initial instructions on https://github.com/reanahub/docs.reana.io/pull/151/files. For the IAM ESCAPE idP the OpenID configuration is the following: https://iam-escape.cloud.cnaf.infn.it/.well-known/openid-configuration. The secrets of the IAM client acting on behalf of the application are stored in `reana-vre-iam-client`. You can then see that the users get created in the DB, and the release has a way to specify email notification whenever a new user requests a token. 
+A coupel of useful commands to deal with users are:
+```
+$ export REANA_ACCESS_TOKEN=$(kubectl get secret reana-admin-access-token -n reana -o json | jq -r '.data | map_values(@base64d) | .ADMIN_ACCESS_TOKEN')
+
+$ echo $REANA_ACCESS_TOKEN
+
+$ kubectl exec -i -t deployment/reana-server -n reana -- flask reana-admin user-list --admin-access-token $REANA_ACCESS_TOKEN
+
+# ADDING USER
+
+kubectl exec -i -t deployment/reana-server -n reana -- flask reana-admin token-grant -e <user-email> --admin-access-token $REANA_ACCESS_TOKEN
+
+# GRANTING TOKEN TO NEW USER 
+
+kubectl exec -i -t deployment/reana-server -n reana -- flask reana-admin user-create --email <user-email> --admin-access-token $REANA_ACCESS_TOKEN
+```
+
 6. Navigate to `reana-vre.cern.ch` and log in with your IAM credentials. 
 
 # JupyterHub
