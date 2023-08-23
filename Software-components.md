@@ -478,15 +478,15 @@ $ export REANA_ACCESS_TOKEN=$(kubectl get secret reana-admin-access-token -n rea
 
 $ echo $REANA_ACCESS_TOKEN
 
+# LIST USERS
+
 $ kubectl exec -i -t deployment/reana-server -n reana -- flask reana-admin user-list --admin-access-token $REANA_ACCESS_TOKEN
 
-# ADDING USER
-
-kubectl exec -i -t deployment/reana-server -n reana -- flask reana-admin token-grant -e <user-email> --admin-access-token $REANA_ACCESS_TOKEN
+# CREATING USER
+kubectl exec -i -t deployment/reana-server -n reana -- flask reana-admin user-create --email <user-email> --admin-access-token $REANA_ACCESS_TOKEN
 
 # GRANTING TOKEN TO NEW USER 
-
-kubectl exec -i -t deployment/reana-server -n reana -- flask reana-admin user-create --email <user-email> --admin-access-token $REANA_ACCESS_TOKEN
+kubectl exec -i -t deployment/reana-server -n reana -- flask reana-admin token-grant -e <user-email> --admin-access-token $REANA_ACCESS_TOKEN
 ```
 
 6. Navigate to `reana-vre.cern.ch` and log in with your IAM credentials. 
