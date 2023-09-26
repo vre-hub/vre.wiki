@@ -199,12 +199,13 @@ curl -s -H "Authorization: Bearer $tokenescape" https://iam-escape.cloud.cnaf.in
 ## 6. RSEs - Rucio Storage Elements 
 
 If you want, you can use CRIC to better manage your RSEs, but for now we are setting them up manually. 
-If you want a quick overview of commands to run to add and set up a new RSE, execute the [rucio-add-rse.sh script](https://github.com/cern-vre/cern-vre/blob/main/iac/scripts/rucio-add-rse.sh). 
 
 Before adding any RSE to the RUCIO instance:
  - Be sure that you can communicate with the endpoint: download the corresponding client to communicate with the storage and test it (explore the storage, for example).
  - Then test if you can interact with the endpoint using **Gfal** (local-SE).
  - Last check will be testing the the connection/communication between SEs using **FTS**.
+
+You can either execute the following commands manually, or using [this script](https://github.com/vre-hub/vre/blob/main/infrastructure/scripts/rucio_add_rse.sh) to make your life easier. Remember to insert your own variables at the start of the file!
 
 ### Using rucio CLI
 First of all you'll need to identify with RUCIO, f. ex, using a `rucio.cfg` file.
