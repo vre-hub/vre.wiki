@@ -504,9 +504,43 @@ The chart values are adjusted to use:
 
 Secrets for IAM and Sectigo are stored in the same namespace.
 
-# Dask 
 
-tbd
+# Daskhub: scalable Dask deployment
+
+This chart combines a Jupyterhub deployment, a Dask deployment and a Dask Gateway to distribute the workflow on all the nodes of the cloud cluster. It can be accessed via nb-vre.cern.ch.
+Here the instructions to set it up via the [Helm chart](https://github.com/dask/helm-chart/tree/main/daskhub) in the repository.
+
+1. Apply namespace and chart: https://github.com/vre-hub/vre/tree/main/infrastructure/cluster/flux-v2/dask. 
+
+2. label the ingress nodes with the correct URL (nb-vre, as well as the already existing ones for jhub and rucio). 
+openstack server set --property landb-alias=jhub-vre--load-1-,reana-vre--load-1-,nb-vre--load-1- cern-vre-bl53fcf4f77h-node-0
+openstack server set --property landb-alias=jhub-vre--load-2-,reana-vre--load-2-,nb-vre--load-2- cern-vre-bl53fcf4f77h-node-1
+openstack server set --property landb-alias=jhub-vre--load-3-,reana-vre--load-3-,nb-vre--load-3- cern-vre-bl53fcf4f77h-node-2
+
+3. create IAM client (`nb-vre-iam-client`) with redirect `https://nb-vre.cern.ch/hub/oauth_callback`. 
+
+4. Apply daskhub secrets: https://github.com/vre-hub/vre/tree/main/infrastructure/secrets/dask. 
+
+5. For the DB connection, create a new DB and user in your DB instance:
+
+```
+CREATE DATABASE dask;
+CREATE USER dask WITH ENCRYPTED PASSWORD 'BEEtpXGrP8uJGRXuLMI6';
+GRANT ALL PRIVILEGES ON DATABASE dask TO dask;
+```
+6. Apply the release, that will request a certificate (with `letsencrypt ` service at CERN) for the service name `nb-vre.cern.ch`. If the certificate does not get issued, look into the errors with `kubectl describe -n daskhub` in order, all of these resources, that depend one on the other:
+`certificate < certificaterequest < issuer/clusterissuer < orders/challenges`
+
+7. Navigate to the URL [nb-vre.cern.ch](nb-vre.cern.ch)and test in a notebook:
+
+```
+import dask
+from dask_gateway import Gateway
+from dask_gateway import GatewayCluster
+
+cluster = GatewayCluster()  # see the pod dask-scheduler being created in other nodes of the cluster
+cluster.scale(4)            # see the pods dask-worker being created in other nodes of the cluster
+```
 
 #### Abbreviations
  - `CSI`: Container-Storage-Intergace
