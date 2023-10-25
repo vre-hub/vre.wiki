@@ -54,7 +54,6 @@ For info, the `update-ca-certificates` command updates the `/etc/ssl/certs` ([co
 #### Bundle CA files
 Both methods provide the same output file. However, the `CERN-ca-bundle.pem`, contains a fourth and extra certificate. 
 
-
 ## 2. Database
 * requesting a DBOD instance at CERN (postgres better than Oracle)
 * configure psql to connect and mange it
@@ -69,6 +68,10 @@ Create a secret named `${helm_release}db-secret` in the cluster.
 ## 3. FTS - File Transfer Service 
 Creation of FTS either long proxy or cert and key cluster secrets for the FTS renewal cronjob to run and create the required x509 proxy
   > look at [this issue](https://github.com/rucio/containers/issues/215) that automatises the process and requires you to provide the certificate cert, key and password in order to automatise the proxy creation and inject it into the cluster. 
+
+It will be necessary to request a ROBOT certificate from a service account to delegate the proxy to FTS. This is much better than delegating FTS transfers to a single user account. In order to request a Grid Robot Certificate, follow the instructions at the bottom of https://ca.cern.ch/ca/Help/?kbid=021003, separate the certificate into `hostcert.pem` and `hostkey.pem` and create the `<release>-fts-cert` and `<release>-fts-key` secrets. 
+
+They will be used by the fts-cron container to generate the proxy. 
 
 ## 4. Terraform apply
 Apply the Rucio helm charts by f[providing your specific values.yaml files stored in the /rucio repo. 
