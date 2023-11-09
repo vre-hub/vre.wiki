@@ -543,6 +543,8 @@ from dask_gateway import GatewayCluster
 
 cluster = GatewayCluster()  # see the pod dask-scheduler being created in other nodes of the cluster
 cluster.scale(4)            # see the pods dask-worker being created in other nodes of the cluster
+cluster.adapt(minimum=2, maximum=20)
+cluster.shutdown()
 ```
 
 #### Abbreviations
