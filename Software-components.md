@@ -548,6 +548,11 @@ cluster = GatewayCluster()  # see the pod dask-scheduler being created in other 
 cluster.scale(4)            # see the pods dask-worker being created in other nodes of the cluster
 cluster.adapt(minimum=2, maximum=20)
 
+# inspect the active cluster 
+
+gateway=Gateway()
+gateway.list_clusters()
+
 # execute a Dask computation 
 
 x = da.random.random((10000, 10000, 10), chunks=(1000, 1000, 5))
