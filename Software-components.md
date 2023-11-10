@@ -540,10 +540,23 @@ GRANT ALL PRIVILEGES ON DATABASE dask TO dask;
 import dask
 from dask_gateway import Gateway
 from dask_gateway import GatewayCluster
+import dask.array as da
+
+# create cluster 
 
 cluster = GatewayCluster()  # see the pod dask-scheduler being created in other nodes of the cluster
 cluster.scale(4)            # see the pods dask-worker being created in other nodes of the cluster
 cluster.adapt(minimum=2, maximum=20)
+
+# execute a Dask computation 
+
+x = da.random.random((10000, 10000, 10), chunks=(1000, 1000, 5))
+y = da.random.random((10000, 10000, 10), chunks=(1000, 1000, 5))
+z = (da.arcsin(x) + da.arccos(y)).sum(axis = (1,2))
+z.compute()
+
+# shut down the Dask cluster
+
 cluster.shutdown()
 ```
 
