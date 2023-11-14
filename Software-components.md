@@ -73,10 +73,33 @@ It will be necessary to request a ROBOT certificate from a service account to de
 
 They will be used by the fts-cron container to generate the proxy. 
 
-## 4. Terraform apply
-Apply the Rucio helm charts by f[providing your specific values.yaml files stored in the /rucio repo. 
+## 4. Apply Helm releases via flux 
+Apply the Rucio helm charts by providing your specific values.yaml files stored in the /rucio repo. 
 
-## 5. Authentication
+## 5. Rucio Servers
+Once the Rucio helm charts are applied, the rucio-server and rucio-server-auth will be created. They are services of type Loadbalancer, accessible from outside the cluster. You can inspect them with:
+```
+kubectl get service servers-vre-rucio-server -n rucio-vre 
+```
+The external IP address is created once the chart gets applied to the cluster. Once the IP is created, you can inspect it on CERN's `aiadm` with the command `openstack loadbalancer list`. You will then have to add a description to the loadbalancer, and a tag to it in order for it to be reachable via a DNS name (i.e. `vre-rucio.cern.ch`). 
+
+```
+# backlog: this option uses the CERN's loadbalancer as a service 
+
+# set a description
+openstack loadbalancer set --description "vre-rucio.cern.ch" $LB_ID_MAIN
+openstack loadbalancer set --description "vre-rucio-auth.cern.ch" $LB_ID_AUTH
+openstack loadbalancer set --description "vre-rucio-ui.cern.ch" $LB_ID_UI
+
+#set a tag
+openstack loadbalancer set --tag landb-alias=vre-rucio $LB_ID_MAIN
+openstack loadbalancer set --tag landb-alias=vre-rucio-auth $LB_ID_AUTH
+openstack loadbalancer set --tag landb-alias=vre-rucio-ui $LB_ID_UI
+```
+
+Afterwards, open the firewall for that loadbalancer service to be accessible from the outside world, and not only from CERN. Use this link: [https://landb.cern.ch/portal/firewall](https://landb.cern.ch/portal/firewall). 
+
+## 6. Authentication
 Connection to any third-party authentication service, in this case the [ESCAPE-IAM](https://iam-escape.cloud.cnaf.infn.it/) instance. 
 The authentication is managed through OIDC tokens. 
 To achieve the users' authentication to the VRE Rucio instance, a connection between IAM and Rucio needs to be achieved. We are managing the Rucio instance, while the IAM instance is managed by CNAF admins. 
@@ -199,7 +222,7 @@ Inspect it with:
 curl -s -H "Authorization: Bearer $tokenescape" https://iam-escape.cloud.cnaf.infn.it/userinfo | jq .
 ```
 
-## 6. RSEs - Rucio Storage Elements 
+## 7. RSEs - Rucio Storage Elements 
 
 If you want, you can use CRIC to better manage your RSEs, but for now we are setting them up manually. 
 
@@ -334,7 +357,7 @@ UPDATE replicas SET state = 'U' WHERE rse_id = '<rse_id>';  # command not tested
 ```
 
 
-## 7. Monitoring
+## 8. Monitoring
 
 The hermes Rucio daemon takes care of the messages on the VRE operations for file transfer, upload and download. These messages (metrics) are useful to pass them to monitoring dashboard such as Grafana. Here are some initial useful links: 
 
