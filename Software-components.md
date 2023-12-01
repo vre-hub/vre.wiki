@@ -66,7 +66,7 @@ Create a secret named `${helm_release}db-secret` in the cluster.
   > keep in mind that when installing the daemons chart, the DB will be connected to different services. In the case of the Database On Demand at CERN, the maximum number of DB connections is limited to 100, so you have to set the limit on the [database.pool_size](https://github.com/rucio/helm-charts/blob/master/charts/rucio-daemons/values.yaml#L474).
 
 ### **Database major versions changes**
-In order to perform a major upgrade (i.e. 1.30.0 --> 1.31.0), you will need to run manually an alembic upgrade of the DB. Go to section 9. of the WIKI to know more about this. 
+In order to perform a major upgrade (i.e. 1.30.0 --> 1.31.0), you will need to run manually an alembic upgrade of the DB. Go to [section 9 of the WIKI](https://github.com/vre-hub/vre/wiki/Software-components#9-rucio-version-upgrades) to know more about this. 
 
 ## 3. FTS - File Transfer Service 
 Creation of FTS either long proxy or cert and key cluster secrets for the FTS renewal cronjob to run and create the required x509 proxy
