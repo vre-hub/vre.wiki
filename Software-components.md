@@ -65,6 +65,9 @@ Create a secret named `${helm_release}db-secret` in the cluster.
 * Bootstrapping of the database with the [Rucio DB init container](https://github.com/rucio/containers/tree/master/init). 
   > keep in mind that when installing the daemons chart, the DB will be connected to different services. In the case of the Database On Demand at CERN, the maximum number of DB connections is limited to 100, so you have to set the limit on the [database.pool_size](https://github.com/rucio/helm-charts/blob/master/charts/rucio-daemons/values.yaml#L474).
 
+### **Database major versions changes**
+In order to perform a major upgrade (i.e. 1.30.0 --> 1.31.0), you will need to run manually an alembic upgrade of the DB. Go to section 9. of the WIKI to know more about this. 
+
 ## 3. FTS - File Transfer Service 
 Creation of FTS either long proxy or cert and key cluster secrets for the FTS renewal cronjob to run and create the required x509 proxy
   > look at [this issue](https://github.com/rucio/containers/issues/215) that automatises the process and requires you to provide the certificate cert, key and password in order to automatise the proxy creation and inject it into the cluster. 
@@ -379,6 +382,26 @@ Examples of containers/scripts set up as cronjobs that populated the dashboard c
     - Deprecated [way](https://github.com/ESCAPE-WP2/Utilities-and-Operations-Scripts/blob/master/rucio-noise/rucio_produce_noise.sh)
  - Population of rucio [DID dashboard](https://github.com/ESCAPE-WP2/rucio-stats-dids).
  - Population of rucio [replicas dashboard](https://github.com/ESCAPE-WP2/rucio-stats-replicas). 
+
+## 9. Rucio version upgrades
+The VRE pulls Helm charts directly from the Rucio main repository: https://github.com/rucio/helm-charts. 
+When a minor version upgrade (i.e. 1.30.0 --> 1.30.1) is performed, the Helm chart can be edited directly on Github (flux will take care of applying the edits to the K8s cluster) without worries. 
+
+In a case of a major version upgrade (i.e. 1.30.0 --> 1.31.0), the logic of the database (DB) tables will be changed, and the upgrade needs to be performed carefully. Here is an outline of the steps to be taken to migrate the Rucio instance from v1 to v2 (where, for example, v1=1.30.0 and v2=1.31.0):
+
+* create a clone C1 of the C0 DB (if on CERN's DBOD, this is very straightforward); this will leave you with database C0 and C1. 
+* go inside a v2 [rucio-server Docker container](https://hub.docker.com/r/rucio/rucio-server) (in a development cluster, for example) and edit the `/opt/rucio/etc/rucio.cfg` to connect to the C1 clone of the DB. 
+```
+[database]
+default = postgresql://<user>:<pwd>@<hostname>.cern.ch:<port>/<db_name>
+```
+* run the alembic upgrade with `alembic upgrade head --sql`; the `alembic.ini` file should be picked up automatically. Clone C1 is now in v2. 
+* check that the upgrade has worked well by looking at the DB Tables and noticing if anything fishy happened. If all is good, you are good to go!
+* create a clone C2 of C0, both still in v1. 
+* on the production cluster, in v1, stop the connections to the DB by deleting the K8s `db-secret`. 
+* from the v2 [rucio server](https://hub.docker.com/r/rucio/rucio-server) in the dev cluster, change the DB config to connect to clone C0 of the database and run the alembic upgrade as before. 
+* once the upgrade of C0 is performed, apply the v2 Helm charts to the production cluster, and re-create the `db-secret` in K8s to connect to  C0 database, which is now in v2. 
+* if all is well, you now have an upgraded version of the DB and of the K8s cluster!
 
 # CronJobs
 
