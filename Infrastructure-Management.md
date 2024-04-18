@@ -2,17 +2,17 @@ The following documentation contains the different steps on the VRE infrastructu
 
 # Cluster Setup
 
-This documentation is generalised as much as possible. However, CERN make use of certain resources that can only be used and/or managed by CERN users. The sections that are CERN restricted will be specified along the document.
+This documentation is generalised as much as possible. However, CERN make use of certain resources that can only be used and/or managed by CERN users. The sections that are CERN dependant will be specified along the document.
 
 ## Table of contents
 
- * Create a k8s cluster in CERN OpenStack
- * How to connect to the cluster  
- * Software stack to manage the cluster
- * Create a git repository to manage the cluster
- * Cluster configuration
+ 1. Create a k8s cluster in CERN OpenStack
+ 2. How to connect to the cluster  
+ 3. Software stack to manage the cluster
+ 4. Create a git repository to manage the cluster
+ 5. Cluster configuration
 
-## Create a k8s cluster in CERN OpenStack
+## 1. Create a k8s cluster in CERN OpenStack
 
 `Note that CERN OpenStack is a CERN service. You would need to adapt this section to your own service provide.` 
 
@@ -35,7 +35,7 @@ $ openstack coe cluster create <CLUSTER_NAME> \
      --labels <key2>=<value2> 
 ```
 
-## How to connect to the cluster
+## 2. How to connect to the cluster
 
 Once the cluster has been correctly created, use the following commands to download the configuration file to connect to the cluster
 ```
@@ -49,7 +49,7 @@ mv config ~/.kube/config_<CLUSTER_NAME>
 export KUBECONFIG=$HOME/.kube/config_<CLUSTER_NAME>
 ```
 
-## Software stack to manage the cluster
+## 3. Software stack to manage the cluster
 
 For the CERN VRE, we are using the following software stack to manage and interact with the cluster.
 We highly recommend creating a software package manager to isolate this environment.
@@ -62,19 +62,74 @@ We highly recommend creating a software package manager to isolate this environm
  * git (upstream [documentation](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git))
  * Docker (upstream [documentation](https://docs.docker.com/engine/install/))
 
-## Create a git repository and connect to manage the cluster
+## 4. Create a git repository and use flux to manage the cluster
 
-* Create the repository
-* Connect it with Flux
-* Install SealedSecrets
+### Create a git repository
+### Connect it with Flux
 
-## Cluster configuration
+Flux was installed manually via:
+`flux bootstrap github --owner=vre-hub --repository=vre --branch=main --path=infrastructure/cluster/flux-v2 --author-name flux-ops`
+with version v2.0.0-rc.5.
 
-* Ingress nodes
-* Create a new DB
-* Bootstrap the DB
+Flux version was set to `v2.0.0-rc.5`. Higher flux versions are incompatible with the current cluster version (v1.26.7 - April '24). To install this flux specific version run
+`curl -s https://fluxcd.io/install.sh | sudo FLUX_VERSION=v2.0.0-rc.5 bash`
 
-## Install the different services using Helm
+ - To bootstrap the repository you will need to pass a valid GitHub PAT.
+ - After running the above command, a new `deploy-key` will be automatically set up in the repository configuration under the username of the person that run the command.
+
+Using the above command, all the manifests inside the path `infrastructure/cluster/flux-v2` will be automatically deployed to the VRE cluster.
+
+Refer to the [official flux docs](https://fluxcd.io/flux/) for information on how to add manifests e. g. helm charts and add kustomizations.
+
+
+## 5. Cluster configuration
+
+### Ingress nodes
+
+Set up some nodes as ingress nodes, for future ingress to the cluster
+
+```
+#/bin/bash
+
+NODE_PREFIX=$(kubectl get nodes -l magnum.openstack.org/role=worker --sort-by .metadata.name -o name | head -n 1)
+NODE_PREFIX=${NODE_PREFIX%-0}
+echo $NODE_PREFIX
+
+# example with 3 first nodes
+FIRST_3NODES=$(kubectl get nodes -l magnum.openstack.org/role=worker --sort-by .metadata.name -o name | head -n 3)
+for NODE in $FIRST_3NODES
+do
+    kubectl label "$NODE" role=ingress
+done
+```
+
+### Create a new DB
+
+To create and request a new db instance at: https://dbod.web.cern.ch/pages/dashboard 
+Have a look to the section in the [wiki](https://github.com/vre-hub/vre/wiki/Software-components#2-database)
+
+### Bootstrap the DB
+Check Rucio documentation or run the following snippet, after being adapted
+
+```
+#/bin/bas
+docker run --rm \
+  -e RUCIO_CFG_DATABASE_DEFAULT="<DB_URL>" \
+  -e RUCIO_CFG_BOOTSTRAP_USERPASS_IDENTITY="<USER>" \
+  -e RUCIO_CFG_BOOTSTRAP_USERPASS_PWD="<PASS>" \
+  rucio/rucio-init
+```
+
+### Install SealedSecrets in the cluster
+
+Have a look to https://github.com/vre-hub/vre/wiki/Infrastructure-Management#secrets-management
+
+## Install the different services via Flux and Helm 
+
+You have two strategies to use Flux + Helm
+
+* Either pushing the flux/k8s manifest directly to the cluster and debugging using flux,
+* either applying the manifest by hand `kubectl apply ....`, and after having debug any problem, apply it to the cluster - Flux in this case won't do anything as the status has already been applied
 
 
 ------------------------------------------
