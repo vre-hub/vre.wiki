@@ -2,6 +2,10 @@ The following documentation contains the different steps on the VRE infrastructu
 
 # Cluster Setup
 
+This documentation is generalised as much as possible. However, CERN make use of certain resources that can only be used and/or managed by CERN users. The sections that are CERN restricted will be specified along the document.
+
+## Table of contents
+
  * Create a k8s cluster in CERN OpenStack
  * How to connect to the cluster  
  * Software stack to manage the cluster
@@ -9,6 +13,8 @@ The following documentation contains the different steps on the VRE infrastructu
  * Cluster configuration
 
 ## Create a k8s cluster in CERN OpenStack
+
+`Note that CERN OpenStack is a CERN service. You would need to adapt this section to your own service provide.` 
 
  * aiadm and openstack
 
