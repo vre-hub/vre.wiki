@@ -16,7 +16,37 @@ This documentation is generalised as much as possible. However, CERN make use of
 
 `Note that CERN OpenStack is a CERN service. You would need to adapt this section to your own service provide.` 
 
- * aiadm and openstack
+The create of a CERN OpenStack cluster can only be done from `aiadm`. CERN k8s documentation (CERN restricted access) can be found in this [link](https://kubernetes.docs.cern.ch/docs/getting-started/).
+
+The cluster can be created either via the OpenStack [GUI](https://openstack.cern.ch/), either command line commands. Please adapt the following snippet to your own use case.
+
+```
+#/bin/bash
+# Dec 2023
+
+openstack coe cluster create vre-dev \
+   --keypair cern-vre-dev \
+   --cluster-template kubernetes-1.27.6-2-multi  --master-count 3 \
+   --node-count 6 --flavor m2.large --master-flavor m2.medium \
+   --merge-labels \
+   --labels cern_enabled=true \
+   --labels cert_manager_api=true \
+   --labels cert_manager_io_enabled=true \
+   --labels cvmfs_csi_enabled=true --labels eos_enabled=true \
+   --labels monitoring_enabled=true \
+   --labels oidc_enabled=true \
+   --labels metrics_server_enabled=true \
+   --labels ingress_controller=nginx \
+   --labels logging_producer=eosc-future \
+   --labels logging_installer=helm \
+   --labels logging_include_internal=true \
+   --labels grafana_admin_passwd=admin \
+   --labels keystone_auth_enabled=true \
+   --labels auto_scaling_enabled=true \
+   --labels min_node_count=1 \
+   --labels max_node_count=10
+```
+
 
 ## How to connect to the cluster
 
