@@ -22,45 +22,45 @@ The cluster can be created either via the OpenStack [GUI](https://openstack.cern
 
 ```
 #/bin/bash
-# Dec 2023
 
-openstack coe cluster create vre-dev \
-   --keypair cern-vre-dev \
-   --cluster-template kubernetes-1.27.6-2-multi  --master-count 3 \
-   --node-count 6 --flavor m2.large --master-flavor m2.medium \
-   --merge-labels \
-   --labels cern_enabled=true \
-   --labels cert_manager_api=true \
-   --labels cert_manager_io_enabled=true \
-   --labels cvmfs_csi_enabled=true --labels eos_enabled=true \
-   --labels monitoring_enabled=true \
-   --labels oidc_enabled=true \
-   --labels metrics_server_enabled=true \
-   --labels ingress_controller=nginx \
-   --labels logging_producer=eosc-future \
-   --labels logging_installer=helm \
-   --labels logging_include_internal=true \
-   --labels grafana_admin_passwd=admin \
-   --labels keystone_auth_enabled=true \
-   --labels auto_scaling_enabled=true \
-   --labels min_node_count=1 \
-   --labels max_node_count=10
+$ openstack coe cluster create <CLUSTER_NAME> \
+     --keypair <KEYPAIR> \
+     --cluster-template <K8S_VERSION>  \
+     --master-count 1 \
+     --node-count 6 \
+     --flavor m2.large \
+     --master-flavor m2.medium \
+     --merge-labels \
+     --labels <key1>=<value1> \
+     --labels <key2>=<value2> 
 ```
-
 
 ## How to connect to the cluster
 
- * openstack commands and env conf
+Once the cluster has been correctly created, use the following commands to download the configuration file to connect to the cluster
+```
+$ openstack coe cluster list
+# This command will create a `config` 
+$ openstack coe cluster config <CLUSTER_NAME> 
+```
+Finally move this file to the `~/.kube/` directory and export the following env variable
+```
+mv config ~/.kube/config_<CLUSTER_NAME>
+export KUBECONFIG=$HOME/.kube/config_<CLUSTER_NAME>
+```
 
 ## Software stack to manage the cluster
 
- * kubectl
- * Helm
- * Sealed Secrets
- * (k9s ?)
- * Flux
- * git
- * Docker
+For the CERN VRE, we are using the following software stack to manage and interact with the cluster.
+We highly recommend creating a software package manager to isolate this environment.
+
+ * kubectl (upstream [documentation](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/))
+ * k9s (upstream [documentation](https://k9scli.io/topics/install/)
+ * Helm (upstream [documentation](https://helm.sh/docs/intro/install/))
+ * Sealed Secrets (upstream [documentation](https://github.com/bitnami-labs/sealed-secrets?tab=readme-ov-file#installation))
+ * Flux (upstream [documentation](https://fluxcd.io/flux/installation/))
+ * git (upstream [documentation](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git))
+ * Docker (upstream [documentation](https://docs.docker.com/engine/install/))
 
 ## Create a git repository and connect to manage the cluster
 
