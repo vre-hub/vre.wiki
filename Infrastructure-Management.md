@@ -1,3 +1,50 @@
+The following documentation contains the different steps on the VRE infrastructure and its deployment.
+
+# Cluster Setup
+
+ * Create a k8s cluster in CERN OpenStack
+ * How to connect to the cluster  
+ * Software stack to manage the cluster
+ * Create a git repository to manage the cluster
+ * Cluster configuration
+
+## Create a k8s cluster in CERN OpenStack
+
+ * aiadm and openstack
+
+## How to connect to the cluster
+
+ * openstack commands and env conf
+
+## Software stack to manage the cluster
+
+ * kubectl
+ * Helm
+ * Sealed Secrets
+ * (k9s ?)
+ * Flux
+ * git
+ * Docker
+
+## Create a git repository and connect to manage the cluster
+
+* Create the repository
+* Connect it with Flux
+* Install SealedSecrets
+
+## Cluster configuration
+
+* Ingress nodes
+* Create a new DB
+* Bootstrap the DB
+
+## Install the different services using Helm
+
+
+------------------------------------------
+#### Old documentation
+------------------------------------------
+
 The following contains information on the infrastructure and its deployment.
 
 # Cluster Setup
